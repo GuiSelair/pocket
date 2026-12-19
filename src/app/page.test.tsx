@@ -46,7 +46,7 @@ describe('home page', () => {
     expect(art).toHaveClass('hero-compact-float');
 
     const stars = hero?.querySelectorAll('.hero-star') ?? [];
-    expect(stars.length).toBeGreaterThanOrEqual(6);
+    expect(stars).toHaveLength(14);
     const durations = [...stars].map(
       (star) => (star as HTMLElement).style.animationDuration,
     );
