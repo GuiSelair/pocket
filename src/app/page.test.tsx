@@ -49,9 +49,13 @@ describe('home page', () => {
 
     const stars = hero?.querySelectorAll('.hero-star') ?? [];
     expect(stars).toHaveLength(24);
-    expect(
-      hero?.querySelectorAll('.hero-doodle').length,
-    ).toBeGreaterThanOrEqual(6);
+    const doodles = [...(hero?.querySelectorAll('.hero-doodle svg') ?? [])];
+    expect(doodles).toHaveLength(6);
+    doodles.forEach((doodle) => {
+      expect(doodle).toHaveAttribute('shape-rendering', 'crispEdges');
+      expect(Number(doodle.getAttribute('width'))).toBeGreaterThanOrEqual(64);
+      expect(Number(doodle.getAttribute('height'))).toBeGreaterThanOrEqual(64);
+    });
     const durations = [...stars].map(
       (star) => (star as HTMLElement).style.animationDuration,
     );

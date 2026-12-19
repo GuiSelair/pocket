@@ -30,7 +30,7 @@ function PixelSvg({
 
 function Cursor() {
   return (
-    <PixelSvg viewBox="0 0 7 8" width={20} height={24}>
+    <PixelSvg viewBox="0 0 7 8" width={80} height={96}>
       <rect x="0" y="0" width="1" height="7" fill={cobalt} />
       <rect x="1" y="1" width="1" height="1" fill={cobalt} />
       <rect x="2" y="2" width="1" height="1" fill={cobalt} />
@@ -44,7 +44,7 @@ function Cursor() {
 
 function FileMark() {
   return (
-    <PixelSvg viewBox="0 0 8 10" width={18} height={22}>
+    <PixelSvg viewBox="0 0 8 10" width={72} height={88}>
       <rect x="1" y="0" width="5" height="1" fill={cobalt} />
       <rect x="1" y="0" width="1" height="10" fill={cobalt} />
       <rect x="6" y="2" width="1" height="8" fill={cobalt} />
@@ -59,7 +59,7 @@ function FileMark() {
 
 function CropFrame() {
   return (
-    <PixelSvg viewBox="0 0 9 9" width={20} height={20}>
+    <PixelSvg viewBox="0 0 9 9" width={80} height={80}>
       <rect x="0" y="0" width="3" height="1" fill={cobalt} />
       <rect x="0" y="0" width="1" height="3" fill={cobalt} />
       <rect x="6" y="0" width="3" height="1" fill={cobalt} />
@@ -74,7 +74,7 @@ function CropFrame() {
 
 function Bolt() {
   return (
-    <PixelSvg viewBox="0 0 6 8" width={16} height={22}>
+    <PixelSvg viewBox="0 0 6 8" width={64} height={88}>
       <rect x="3" y="0" width="2" height="2" fill={cobalt} />
       <rect x="2" y="2" width="2" height="2" fill={cobalt} />
       <rect x="1" y="3" width="4" height="2" fill={cobalt} />
@@ -86,7 +86,7 @@ function Bolt() {
 
 function Hourglass() {
   return (
-    <PixelSvg viewBox="0 0 7 9" width={16} height={22}>
+    <PixelSvg viewBox="0 0 7 9" width={64} height={88}>
       <rect x="0" y="0" width="7" height="1" fill={cobalt} />
       <rect x="1" y="1" width="5" height="1" fill={cobalt} />
       <rect x="2" y="2" width="3" height="1" fill={cobalt} />
@@ -100,7 +100,7 @@ function Hourglass() {
 
 function Diamond() {
   return (
-    <PixelSvg viewBox="0 0 7 7" width={16} height={16}>
+    <PixelSvg viewBox="0 0 7 7" width={64} height={64}>
       <rect x="3" y="0" width="1" height="1" fill={cobalt} />
       <rect x="2" y="1" width="3" height="1" fill={cobalt} />
       <rect x="1" y="2" width="5" height="1" fill={cobalt} />
@@ -115,38 +115,38 @@ function Diamond() {
 const doodles = [
   {
     name: 'cursor',
-    top: { base: '44%', lg: '78%' },
-    left: { base: '84%', lg: '58%' },
+    top: { base: '36%', lg: '74%' },
+    left: { base: '86%', lg: '54%' },
     mark: <Cursor />,
   },
   {
     name: 'file',
-    top: { base: '48%', lg: '14%' },
-    left: { base: '4%', lg: '40%' },
+    top: { base: '46%', lg: '12%' },
+    left: { base: '3%', lg: '36%' },
     mark: <FileMark />,
   },
   {
     name: 'crop',
-    top: { base: '90%', lg: '84%' },
-    left: { base: '78%', lg: '30%' },
+    top: { base: '86%', lg: '82%' },
+    left: { base: '72%', lg: '28%' },
     mark: <CropFrame />,
   },
   {
     name: 'bolt',
-    top: { base: '52%', lg: '88%' },
-    left: { base: '6%', lg: '54%' },
+    top: { base: '88%', lg: '86%' },
+    left: { base: '78%', lg: '48%' },
     mark: <Bolt />,
   },
   {
     name: 'hourglass',
-    top: { base: '2%', lg: '10%' },
-    left: { base: '88%', lg: '54%' },
+    top: { base: '2%', lg: '6%' },
+    left: { base: '84%', lg: '52%' },
     mark: <Hourglass />,
   },
   {
     name: 'diamond',
-    top: { base: '86%', lg: '90%' },
-    left: { base: '12%', lg: '18%' },
+    top: { base: '88%', lg: '88%' },
+    left: { base: '8%', lg: '6%' },
     mark: <Diamond />,
   },
 ] as const;

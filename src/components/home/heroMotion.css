@@ -34,6 +34,13 @@
   }
 }
 
+@media (max-width: 61.99em) {
+  .hero-doodle svg {
+    width: 48px;
+    height: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-compact-float,
   .hero-star {
