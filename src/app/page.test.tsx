@@ -53,9 +53,20 @@ describe('home page', () => {
     expect(doodles).toHaveLength(6);
     doodles.forEach((doodle) => {
       expect(doodle).toHaveAttribute('shape-rendering', 'crispEdges');
-      expect(Number(doodle.getAttribute('width'))).toBeGreaterThanOrEqual(64);
-      expect(Number(doodle.getAttribute('height'))).toBeGreaterThanOrEqual(64);
+      expect(Number(doodle.getAttribute('width'))).toBeGreaterThanOrEqual(32);
+      expect(Number(doodle.getAttribute('width'))).toBeLessThanOrEqual(40);
+      expect(Number(doodle.getAttribute('height'))).toBeGreaterThanOrEqual(32);
+      expect(Number(doodle.getAttribute('height'))).toBeLessThanOrEqual(48);
     });
+    const doodleMarks = [...(hero?.querySelectorAll('.hero-doodle') ?? [])];
+    const doodleDurations = doodleMarks.map(
+      (doodle) => (doodle as HTMLElement).style.animationDuration,
+    );
+    const doodleDelays = doodleMarks.map(
+      (doodle) => (doodle as HTMLElement).style.animationDelay,
+    );
+    expect(new Set(doodleDurations).size).toBe(doodleDurations.length);
+    expect(new Set(doodleDelays).size).toBe(doodleDelays.length);
     const durations = [...stars].map(
       (star) => (star as HTMLElement).style.animationDuration,
     );

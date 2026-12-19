@@ -10,8 +10,8 @@ describe('hero motion', () => {
     expect(css).toContain('translateY(-9px)');
     expect(css).toContain('@keyframes pocket-twinkle');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('@keyframes pocket-drift');
     expect(css).toContain('animation: none');
-    expect(css).toContain('.hero-doodle svg');
-    expect(css).toContain('width: 48px');
+    expect(css).toContain('.hero-doodle');
   });
 });

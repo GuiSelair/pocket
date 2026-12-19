@@ -10,6 +10,12 @@
   opacity: 1;
 }
 
+.hero-doodle {
+  animation-name: pocket-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
 @keyframes pocket-float {
   0%,
   100% {
@@ -34,20 +40,26 @@
   }
 }
 
-@media (max-width: 61.99em) {
-  .hero-doodle svg {
-    width: 48px;
-    height: auto;
+@keyframes pocket-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(3px, -6px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-compact-float,
-  .hero-star {
+  .hero-star,
+  .hero-doodle {
     animation: none;
   }
 
-  .hero-compact-float {
+  .hero-compact-float,
+  .hero-doodle {
     transform: none;
   }
 
