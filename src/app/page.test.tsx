@@ -40,9 +40,9 @@ describe('home page', () => {
     ).toHaveAttribute('href', '#tools');
     expect(screen.getByText(copy.home.hero.localBadge)).toBeInTheDocument();
 
-    const art = hero?.querySelector('svg');
-    expect(art).toHaveAttribute('shape-rendering', 'crispEdges');
-    expect(art).toHaveAttribute('aria-hidden', 'true');
+    const art = hero?.querySelector('img');
+    expect(art).toHaveAttribute('src', '/brand/pocket-hero-compact.png');
+    expect(art).toHaveStyle({ imageRendering: 'pixelated' });
 
     expect(screen.getByText(copy.home.footer.processing)).toBeInTheDocument();
     expect(screen.getByText(copy.home.footer.stack)).toBeInTheDocument();

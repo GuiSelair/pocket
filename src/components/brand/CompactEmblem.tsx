@@ -1,16 +1,19 @@
-import {
-  EMBLEM_ART_HEIGHT,
-  EMBLEM_ART_WIDTH,
-  emblemRects,
-} from './emblemPixels';
-import { PixelArt } from './PixelArt';
+import Image from 'next/image';
 
 export function CompactEmblem() {
   return (
-    <PixelArt
-      rects={emblemRects}
-      width={EMBLEM_ART_WIDTH}
-      height={EMBLEM_ART_HEIGHT}
+    <Image
+      src="/brand/pocket-emblem.png"
+      alt=""
+      width={304}
+      height={541}
+      unoptimized
+      style={{
+        imageRendering: 'pixelated',
+        width: '100%',
+        height: 'auto',
+        display: 'block',
+      }}
     />
   );
 }

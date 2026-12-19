@@ -26,7 +26,10 @@ describe('internal header', () => {
     expect(header).toContainElement(homeLink);
     expect(homeLink).toHaveAttribute('href', '/');
     expect(homeLink.textContent?.trim()).toBe('');
-    expect(homeLink.querySelector('svg')).toBeInTheDocument();
+    expect(homeLink.querySelector('img')).toHaveAttribute(
+      'src',
+      '/brand/pocket-emblem.png',
+    );
     expect(header).not.toHaveTextContent('POCKET');
     expect(header).not.toHaveTextContent('Pocket');
     expect(screen.getByText('conteúdo interno')).toBeInTheDocument();

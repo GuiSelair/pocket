@@ -1,8 +1,25 @@
-import { ISO_HEIGHT, ISO_WIDTH, isometricRects } from './isometricPixels';
-import { PixelArt } from './PixelArt';
+import Image from 'next/image';
+import { Box } from '@chakra-ui/react';
+
+import { HeroDoodles } from './HeroDoodles';
 
 export function IsometricCompact() {
   return (
-    <PixelArt rects={isometricRects} width={ISO_WIDTH} height={ISO_HEIGHT} />
+    <Box position="relative" px={{ base: '4', md: '6' }} py="2">
+      <HeroDoodles />
+      <Image
+        src="/brand/pocket-hero-compact.png"
+        alt=""
+        width={615}
+        height={804}
+        unoptimized
+        style={{
+          imageRendering: 'pixelated',
+          width: '100%',
+          height: 'auto',
+          display: 'block',
+        }}
+      />
+    </Box>
   );
 }
