@@ -36,7 +36,7 @@ export function HomeHero({ copy }: HomeHeroProps) {
             lg: 'minmax(0, 1.05fr) minmax(0, 0.95fr)',
           }}
           alignItems="center"
-          gap={{ base: '8', lg: '6' }}
+          gap={{ base: '5', lg: '6' }}
         >
           <Box minW="0">
             <Heading
@@ -82,7 +82,7 @@ export function HomeHero({ copy }: HomeHeroProps) {
           </Box>
           <Box
             w="100%"
-            maxW={{ base: '18rem', md: '24rem', lg: '28rem' }}
+            maxW={{ base: '12.5rem', md: '24rem', lg: '28rem' }}
             mx={{ base: 'auto', lg: '0' }}
             justifySelf={{ lg: 'end' }}
             aria-hidden="true"

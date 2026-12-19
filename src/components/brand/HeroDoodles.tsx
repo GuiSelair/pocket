@@ -143,8 +143,8 @@ function LoadingMark() {
 const doodles = [
   {
     name: 'file',
-    top: { base: '2%', lg: '8%' },
-    left: { base: '6%', lg: '34%' },
+    top: { base: '3%', lg: '8%' },
+    left: { base: '5%', lg: '34%' },
     duration: '5.8s',
     delay: '0.3s',
     mark: <FileMark />,
