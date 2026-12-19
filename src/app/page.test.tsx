@@ -48,7 +48,13 @@ describe('home page', () => {
     expect(art).toHaveClass('hero-compact-float');
 
     const stars = hero?.querySelectorAll('.hero-star') ?? [];
-    expect(stars).toHaveLength(24);
+    expect(stars).toHaveLength(40);
+    expect(hero?.querySelectorAll('[data-hero-star="desktop"]')).toHaveLength(
+      16,
+    );
+    expect(
+      [...stars].filter((star) => !star.hasAttribute('data-hero-star')),
+    ).toHaveLength(24);
     const doodles = [...(hero?.querySelectorAll('.hero-doodle svg') ?? [])];
     expect(doodles).toHaveLength(3);
     expect(

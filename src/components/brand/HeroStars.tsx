@@ -218,6 +218,137 @@ const openStars: readonly OpenStar[] = [
   },
 ];
 
+const desktopStars: readonly OpenStar[] = [
+  {
+    color: '#FEF1CF',
+    size: 12,
+    top: { base: '3%', lg: '3%' },
+    left: { base: '12%', lg: '12%' },
+    duration: '4.1s',
+    delay: '2.5s',
+  },
+  {
+    color: '#0032A8',
+    size: 10,
+    top: { base: '2%', lg: '2%' },
+    left: { base: '58%', lg: '58%' },
+    duration: '4.3s',
+    delay: '2.6s',
+  },
+  {
+    color: '#FEF1CF',
+    size: 14,
+    top: { base: '5%', lg: '5%' },
+    left: { base: '74%', lg: '74%' },
+    duration: '4.5s',
+    delay: '2.7s',
+  },
+  {
+    color: '#0032A8',
+    size: 11,
+    top: { base: '22%', lg: '22%' },
+    left: { base: '2%', lg: '2%' },
+    duration: '4.7s',
+    delay: '2.8s',
+  },
+  {
+    color: '#FEF1CF',
+    size: 9,
+    top: { base: '50%', lg: '50%' },
+    left: { base: '2%', lg: '2%' },
+    duration: '4.9s',
+    delay: '2.9s',
+  },
+  {
+    color: '#0032A8',
+    size: 13,
+    top: { base: '70%', lg: '70%' },
+    left: { base: '3%', lg: '3%' },
+    duration: '5.0s',
+    delay: '3.0s',
+  },
+  {
+    color: '#FEF1CF',
+    size: 11,
+    top: { base: '95%', lg: '95%' },
+    left: { base: '14%', lg: '14%' },
+    duration: '5.1s',
+    delay: '3.1s',
+  },
+  {
+    color: '#0032A8',
+    size: 10,
+    top: { base: '96%', lg: '96%' },
+    left: { base: '32%', lg: '32%' },
+    duration: '5.3s',
+    delay: '3.2s',
+  },
+  {
+    color: '#FEF1CF',
+    size: 12,
+    top: { base: '94%', lg: '94%' },
+    left: { base: '70%', lg: '70%' },
+    duration: '5.4s',
+    delay: '3.3s',
+  },
+  {
+    color: '#0032A8',
+    size: 9,
+    top: { base: '91%', lg: '91%' },
+    left: { base: '90%', lg: '90%' },
+    duration: '5.5s',
+    delay: '3.4s',
+  },
+  {
+    color: '#FEF1CF',
+    size: 10,
+    top: { base: '26%', lg: '26%' },
+    left: { base: '60%', lg: '60%' },
+    duration: '5.6s',
+    delay: '3.5s',
+  },
+  {
+    color: '#0032A8',
+    size: 8,
+    top: { base: '40%', lg: '40%' },
+    left: { base: '56%', lg: '56%' },
+    duration: '5.7s',
+    delay: '3.6s',
+  },
+  {
+    color: '#FEF1CF',
+    size: 13,
+    top: { base: '68%', lg: '68%' },
+    left: { base: '58%', lg: '58%' },
+    duration: '5.9s',
+    delay: '3.7s',
+  },
+  {
+    color: '#0032A8',
+    size: 11,
+    top: { base: '14%', lg: '14%' },
+    left: { base: '96%', lg: '96%' },
+    duration: '6.0s',
+    delay: '3.8s',
+  },
+  {
+    color: '#FEF1CF',
+    size: 9,
+    top: { base: '54%', lg: '54%' },
+    left: { base: '96%', lg: '96%' },
+    duration: '6.1s',
+    delay: '3.9s',
+  },
+  {
+    color: '#0032A8',
+    size: 12,
+    top: { base: '82%', lg: '82%' },
+    left: { base: '58%', lg: '58%' },
+    duration: '6.3s',
+    delay: '4.0s',
+  },
+];
+
 function StarMark({ color, size }: { color: string; size: number }) {
   return (
     <svg
@@ -285,6 +416,24 @@ export function HeroStars() {
           key={`${star.duration}-${star.delay}`}
           className="hero-star"
           aria-hidden="true"
+          position="absolute"
+          top={star.top}
+          left={star.left}
+          style={{
+            animationDuration: star.duration,
+            animationDelay: star.delay,
+          }}
+        >
+          <StarMark color={star.color} size={star.size} />
+        </Box>
+      ))}
+      {desktopStars.map((star) => (
+        <Box
+          key={`${star.duration}-${star.delay}`}
+          className="hero-star hero-star-desktop"
+          data-hero-star="desktop"
+          aria-hidden="true"
+          display={{ base: 'none', md: 'block' }}
           position="absolute"
           top={star.top}
           left={star.left}
