@@ -1,0 +1,98 @@
+.hero-compact-float {
+  animation: pocket-float 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-star {
+  animation-name: pocket-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  opacity: 1;
+}
+
+.hero-doodle {
+  animation-name: pocket-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.hero-doodle-icon {
+  width: 40px;
+  height: 40px;
+}
+
+@media (min-width: 48em) {
+  .hero-doodle-icon {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@keyframes pocket-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes pocket-twinkle {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.86);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pocket-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(3px, -6px);
+  }
+}
+
+.hero-load-spin {
+  animation: pocket-load 1.6s ease-in-out infinite;
+}
+
+@keyframes pocket-load {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-compact-float,
+  .hero-star,
+  .hero-doodle,
+  .hero-load-spin {
+    animation: none;
+  }
+
+  .hero-compact-float,
+  .hero-doodle {
+    transform: none;
+  }
+
+  .hero-star {
+    opacity: 1;
+    transform: none;
+  }
+}

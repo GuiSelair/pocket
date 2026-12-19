@@ -3,109 +3,170 @@ import { describe, expect, it } from 'vitest';
 
 import HomePage from '@/app/page';
 import { AppFrame } from '@/components/layout/AppFrame';
-import { siteConfig } from '@/config/site';
+import { getMessages } from '@/i18n';
 import { renderWithProviders } from '@/test/renderWithProviders';
+
+const copy = getMessages();
 
 function renderHome() {
   return render(
-    <AppFrame>
+    <AppFrame surface="home">
       <HomePage />
     </AppFrame>,
   );
 }
 
-describe('home shell', () => {
-  it('renders the providers, landmarks and pink hero', () => {
+describe('home page', () => {
+  it('opens on the hero without a header and shows pt-BR copy', () => {
     renderHome();
 
     expect(
-      screen.getByRole('link', { name: 'Pular para o conteúdo' }),
+      screen.getByRole('link', { name: copy.skipToContent }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('banner')).toBeInTheDocument();
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
 
     const hero = document.querySelector('[data-home-hero]');
     expect(hero).toBeInTheDocument();
 
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent('Pocketbox');
-    expect(screen.getByText(/Poder pesado no navegador/i)).toBeInTheDocument();
-  });
+    expect(headings[0]).toHaveTextContent(copy.home.hero.title);
+    expect(screen.getByText(copy.home.hero.subtitle)).toBeInTheDocument();
+    expect(screen.getByText(copy.home.hero.description)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: copy.home.hero.viewTools }),
+    ).toHaveAttribute('href', '#tools');
+    expect(
+      screen.queryByText('PRIVADO · SEM CADASTRO'),
+    ).not.toBeInTheDocument();
 
-  it('links the header and the hero calls to action', () => {
-    renderHome();
+    const art = hero?.querySelector('img');
+    expect(art).toHaveAttribute('src', '/brand/pocket-hero-compact.png');
+    expect(art).toHaveStyle({ imageRendering: 'pixelated' });
+    expect(art).toHaveClass('hero-compact-float');
 
-    expect(screen.getByRole('link', { name: 'Ferramentas' })).toHaveAttribute(
-      'href',
-      '#ferramentas',
-    );
-    expect(screen.getByRole('link', { name: 'WASM' })).toHaveAttribute(
-      'href',
-      '#wasm',
-    );
-    expect(screen.getByRole('link', { name: 'Workers' })).toHaveAttribute(
-      'href',
-      '#workers',
-    );
-    expect(screen.getByRole('link', { name: 'Sobre' })).toHaveAttribute(
-      'href',
-      '#sobre',
-    );
-    expect(screen.getByRole('link', { name: 'Abrir app' })).toHaveAttribute(
-      'href',
-      '#ferramentas',
+    const stars = hero?.querySelectorAll('.hero-star') ?? [];
+    expect(stars).toHaveLength(40);
+    expect(hero?.querySelectorAll('[data-hero-star="desktop"]')).toHaveLength(
+      16,
     );
     expect(
-      screen.getByRole('link', { name: 'Explorar tools' }),
-    ).toHaveAttribute('href', '#ferramentas');
-    expect(screen.getByRole('link', { name: /100% local/i })).toHaveAttribute(
-      'href',
-      '#wasm',
+      [...stars].filter((star) => !star.hasAttribute('data-hero-star')),
+    ).toHaveLength(24);
+    const doodles = [...(hero?.querySelectorAll('.hero-doodle svg') ?? [])];
+    expect(doodles).toHaveLength(3);
+    expect(
+      [...(hero?.querySelectorAll('[data-hero-doodle]') ?? [])].map((doodle) =>
+        doodle.getAttribute('data-hero-doodle'),
+      ),
+    ).toEqual(['file', 'camera', 'loading']);
+    doodles.forEach((doodle) => {
+      expect(doodle).toHaveAttribute('shape-rendering', 'crispEdges');
+      expect(doodle).toHaveClass('hero-doodle-icon');
+      expect(Number(doodle.getAttribute('width'))).toBe(40);
+      expect(Number(doodle.getAttribute('height'))).toBe(40);
+    });
+    expect(hero?.querySelectorAll('.hero-load-seg')).toHaveLength(8);
+    expect(hero?.querySelector('.hero-load-spin')).toHaveAttribute(
+      'shape-rendering',
+      'crispEdges',
     );
-    expect(screen.getByRole('link', { name: 'Pocketbox' })).toHaveAttribute(
-      'href',
-      '/',
+    const doodleMarks = [...(hero?.querySelectorAll('.hero-doodle') ?? [])];
+    const doodleDurations = doodleMarks.map(
+      (doodle) => (doodle as HTMLElement).style.animationDuration,
     );
+    const doodleDelays = doodleMarks.map(
+      (doodle) => (doodle as HTMLElement).style.animationDelay,
+    );
+    expect(new Set(doodleDurations).size).toBe(doodleDurations.length);
+    expect(new Set(doodleDelays).size).toBe(doodleDelays.length);
+    const durations = [...stars].map(
+      (star) => (star as HTMLElement).style.animationDuration,
+    );
+    const delays = [...stars].map(
+      (star) => (star as HTMLElement).style.animationDelay,
+    );
+    expect(new Set(durations).size).toBe(durations.length);
+    expect(new Set(delays).size).toBe(delays.length);
+    stars.forEach((star) => {
+      expect(star).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    expect(screen.queryByText('Pocketbox')).not.toBeInTheDocument();
+    expect(screen.queryByText(/WASM|WebAssembly|Web Workers/i)).toBeNull();
   });
 
-  it('shows the deep plum workspace sample and keeps files local', () => {
+  it('filters the catalog by search and category', () => {
     renderHome();
 
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      copy.home.catalog.title,
+    );
+    expect(screen.getAllByRole('article')).toHaveLength(6);
     expect(
       screen.getByRole('heading', {
-        name: /Processamento pesado fora da main thread/i,
+        name: copy.home.catalog.tools['image-optimizer'].title,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Ameixa Profunda/)).toBeInTheDocument();
 
-    const readout = screen.getByText(/modulo-wasm\.bin/);
-    expect(readout).toHaveTextContent('74%');
-    expect(readout).toHaveTextContent('0 KB enviados');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Executar tarefa' }));
-    expect(readout).toHaveTextContent('100%');
-    expect(readout).toHaveTextContent('0 KB enviados');
-
-    const input = screen.getByLabelText('Escolher arquivo');
-    const file = new File(['local'], 'nota.txt', { type: 'text/plain' });
-    fireEvent.change(input, { target: { files: [file] } });
-
-    expect(screen.getByText(/nota\.txt/)).toHaveTextContent('0%');
-    expect(screen.getByText(/nota\.txt/)).toHaveTextContent('0 KB enviados');
-  });
-
-  it('points the footer to the repository', () => {
-    renderHome();
-
-    expect(screen.getByRole('link', { name: /GitHub/ })).toHaveAttribute(
-      'href',
-      siteConfig.repositoryUrl,
+    fireEvent.change(
+      screen.getByRole('searchbox', { name: copy.home.catalog.searchLabel }),
+      {
+        target: { value: 'pdf' },
+      },
     );
-    expect(screen.getByRole('link', { name: /GitHub/ })).toHaveAttribute(
-      'target',
-      '_blank',
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(
+      screen.getByRole('heading', {
+        name: copy.home.catalog.tools['pdf-merge-split'].title,
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(
+      screen.getByRole('searchbox', { name: copy.home.catalog.searchLabel }),
+      {
+        target: { value: '' },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.catalog.categories.audio }),
+    );
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(
+      screen.getByRole('heading', {
+        name: copy.home.catalog.tools['audio-converter'].title,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: copy.home.catalog.categories.audio }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.catalog.categories.all }),
+    );
+    fireEvent.change(
+      screen.getByRole('searchbox', { name: copy.home.catalog.searchLabel }),
+      {
+        target: { value: 'audio' },
+      },
+    );
+    expect(
+      screen.getByRole('heading', {
+        name: copy.home.catalog.tools['audio-converter'].title,
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(
+      screen.getByRole('searchbox', { name: copy.home.catalog.searchLabel }),
+      {
+        target: { value: 'zzzz' },
+      },
+    );
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      copy.home.catalog.empty,
     );
   });
 });

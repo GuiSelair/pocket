@@ -1,16 +1,19 @@
+'use client';
+
+import { Box } from '@chakra-ui/react';
+
+import { HomeCatalog } from './HomeCatalog';
 import { HomeHero } from './HomeHero';
-import { HomeWorkspace } from './HomeWorkspace';
-import type { HomePageModel } from './useHomePage';
+import { useHomeScreen } from './useHomeScreen';
 
-interface HomeScreenProps {
-  home: HomePageModel;
-}
+export function HomeScreen() {
+  const home = useHomeScreen();
 
-export function HomeScreen({ home }: HomeScreenProps) {
   return (
     <>
-      <HomeHero />
-      <HomeWorkspace home={home} />
+      <HomeHero copy={home.copy.home.hero} />
+      <Box aria-hidden="true" h="1" bg="brand.cobalt" w="100%" />
+      <HomeCatalog home={home} />
     </>
   );
 }

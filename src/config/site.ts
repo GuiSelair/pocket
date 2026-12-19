@@ -1,8 +1,10 @@
+import { getMessages } from '@/i18n';
+
+const messages = getMessages();
+
 export const siteConfig = {
-  name: 'Pocketbox',
-  title: 'Pocketbox',
-  description:
-    'Caixa de ferramentas no navegador para edição simples de imagem, ' +
-    'PDF e áudio, em português e inglês.',
-  repositoryUrl: 'https://github.com/GuiSelair/pocketbox',
+  name: messages.meta.title,
+  title: messages.meta.title,
+  description: messages.meta.description,
+  repositoryUrl: 'https://github.com/GuiSelair/pocket',
 } as const;

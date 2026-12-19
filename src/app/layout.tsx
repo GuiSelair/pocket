@@ -7,6 +7,7 @@ import {
 
 import { AppFrame } from '@/components/layout/AppFrame';
 import { siteConfig } from '@/config/site';
+import { defaultLocale } from '@/i18n';
 
 const brandFont = Pixelify_Sans({
   variable: '--font-brand',
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 
   return (
     <html
-      lang="pt"
+      lang={defaultLocale}
       className={`dark ${fontVariables}`}
       style={{ colorScheme: 'dark' }}
       suppressHydrationWarning

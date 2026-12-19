@@ -141,6 +141,9 @@ const config = defineConfig({
     },
   },
   globalCss: {
+    html: {
+      scrollBehavior: 'smooth',
+    },
     'html, body': {
       bg: 'bg',
       color: 'fg',
@@ -154,8 +157,8 @@ const config = defineConfig({
     },
     'body:has([data-home-hero])': {
       '--header-bg': '#FC3B7F',
-      '--grid-line': 'rgba(254, 241, 207, 0.14)',
       bgColor: 'brand.pink',
+      bgImage: 'none',
     },
     '*:focus-visible': {
       outline: '2px solid {colors.cobalt.400}',
