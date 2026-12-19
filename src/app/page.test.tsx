@@ -64,10 +64,9 @@ describe('home page', () => {
     ).toEqual(['file', 'camera', 'loading']);
     doodles.forEach((doodle) => {
       expect(doodle).toHaveAttribute('shape-rendering', 'crispEdges');
-      expect(Number(doodle.getAttribute('width'))).toBeGreaterThanOrEqual(36);
-      expect(Number(doodle.getAttribute('width'))).toBeLessThanOrEqual(44);
-      expect(Number(doodle.getAttribute('height'))).toBeGreaterThanOrEqual(36);
-      expect(Number(doodle.getAttribute('height'))).toBeLessThanOrEqual(44);
+      expect(doodle).toHaveClass('hero-doodle-icon');
+      expect(Number(doodle.getAttribute('width'))).toBe(40);
+      expect(Number(doodle.getAttribute('height'))).toBe(40);
     });
     expect(hero?.querySelectorAll('.hero-load-seg')).toHaveLength(8);
     expect(hero?.querySelector('.hero-load-spin')).toHaveAttribute(

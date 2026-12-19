@@ -16,6 +16,7 @@ function PixelSvg({
 }) {
   return (
     <svg
+      className="hero-doodle-icon"
       viewBox={viewBox}
       width={width}
       height={height}
@@ -115,7 +116,7 @@ const loadingSegments = [
 function LoadingMark() {
   return (
     <svg
-      className="hero-load-spin"
+      className="hero-doodle-icon hero-load-spin"
       viewBox="0 0 16 16"
       width={40}
       height={40}
@@ -159,7 +160,7 @@ const doodles = [
   {
     name: 'loading',
     top: { base: '90%', lg: '86%' },
-    left: { base: '72%', lg: '48%' },
+    left: { base: '72%', lg: '44%' },
     duration: '5.2s',
     delay: '1.7s',
     mark: <LoadingMark />,

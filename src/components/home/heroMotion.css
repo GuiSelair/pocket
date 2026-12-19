@@ -16,6 +16,18 @@
   animation-iteration-count: infinite;
 }
 
+.hero-doodle-icon {
+  width: 40px;
+  height: 40px;
+}
+
+@media (min-width: 48em) {
+  .hero-doodle-icon {
+    width: 60px;
+    height: 60px;
+  }
+}
+
 @keyframes pocket-float {
   0%,
   100% {

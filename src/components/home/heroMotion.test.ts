@@ -14,6 +14,9 @@ describe('hero motion', () => {
     expect(css).toContain('@keyframes pocket-load');
     expect(css).toContain('animation: none');
     expect(css).toContain('.hero-doodle');
+    expect(css).toContain('.hero-doodle-icon');
+    expect(css).toContain('@media (min-width: 48em)');
+    expect(css).toContain('width: 60px');
     expect(css).toContain('.hero-load-spin');
   });
 });
