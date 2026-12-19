@@ -1,0 +1,51 @@
+.hero-compact-float {
+  animation: pocket-float 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-star {
+  animation-name: pocket-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  opacity: 1;
+}
+
+@keyframes pocket-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes pocket-twinkle {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.86);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-compact-float,
+  .hero-star {
+    animation: none;
+  }
+
+  .hero-compact-float {
+    transform: none;
+  }
+
+  .hero-star {
+    opacity: 1;
+    transform: none;
+  }
+}

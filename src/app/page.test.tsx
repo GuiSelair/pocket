@@ -43,6 +43,21 @@ describe('home page', () => {
     const art = hero?.querySelector('img');
     expect(art).toHaveAttribute('src', '/brand/pocket-hero-compact.png');
     expect(art).toHaveStyle({ imageRendering: 'pixelated' });
+    expect(art).toHaveClass('hero-compact-float');
+
+    const stars = hero?.querySelectorAll('.hero-star') ?? [];
+    expect(stars.length).toBeGreaterThanOrEqual(6);
+    const durations = [...stars].map(
+      (star) => (star as HTMLElement).style.animationDuration,
+    );
+    const delays = [...stars].map(
+      (star) => (star as HTMLElement).style.animationDelay,
+    );
+    expect(new Set(durations).size).toBe(durations.length);
+    expect(new Set(delays).size).toBe(delays.length);
+    stars.forEach((star) => {
+      expect(star).toHaveAttribute('aria-hidden', 'true');
+    });
 
     expect(screen.getByText(copy.home.footer.processing)).toBeInTheDocument();
     expect(screen.getByText(copy.home.footer.stack)).toBeInTheDocument();

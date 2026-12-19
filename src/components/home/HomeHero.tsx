@@ -8,9 +8,12 @@ import {
   Text,
 } from '@chakra-ui/react';
 
+import { HeroStars } from '@/components/brand/HeroStars';
 import { IsometricCompact } from '@/components/brand/IsometricCompact';
 import { creamButtonProps } from '@/components/ui/buttonStyles';
 import type { Messages } from '@/i18n';
+
+import './heroMotion.css';
 
 interface HomeHeroProps {
   copy: Messages['home']['hero'];
@@ -27,7 +30,8 @@ export function HomeHero({ copy }: HomeHeroProps) {
       pt={{ base: '8', md: '12' }}
       pb={{ base: '10', md: '14' }}
     >
-      <Container maxW="7xl">
+      <HeroStars />
+      <Container maxW="7xl" position="relative" zIndex="2">
         <Grid
           templateColumns={{
             base: '1fr',

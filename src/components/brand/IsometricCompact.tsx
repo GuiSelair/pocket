@@ -8,6 +8,7 @@ export function IsometricCompact() {
     <Box position="relative" px={{ base: '4', md: '6' }} py="2">
       <HeroDoodles />
       <Image
+        className="hero-compact-float"
         src="/brand/pocket-hero-compact.png"
         alt=""
         width={615}

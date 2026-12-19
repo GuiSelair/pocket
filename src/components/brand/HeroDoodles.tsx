@@ -1,22 +1,5 @@
 import { Box } from '@chakra-ui/react';
 
-function Sparkle({ color }: { color: string }) {
-  return (
-    <svg
-      viewBox="0 0 7 7"
-      width="28"
-      height="28"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect x="3" y="0" width="1" height="7" fill={color} />
-      <rect x="0" y="3" width="7" height="1" fill={color} />
-      <rect x="2" y="2" width="3" height="3" fill={color} />
-    </svg>
-  );
-}
-
 function Bolt() {
   return (
     <svg
@@ -60,12 +43,6 @@ function Cursor() {
 export function HeroDoodles() {
   return (
     <Box aria-hidden="true" position="absolute" inset="0" pointerEvents="none">
-      <Box position="absolute" top="2%" left="4%">
-        <Sparkle color="#FEF1CF" />
-      </Box>
-      <Box position="absolute" top="0" right="2%">
-        <Sparkle color="#0032A8" />
-      </Box>
       <Box position="absolute" bottom="28%" left="0">
         <Bolt />
       </Box>
