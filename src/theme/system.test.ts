@@ -52,7 +52,7 @@ describe('design system theme', () => {
     expect(globalCss.body?.['--grid-line']).toBe('rgba(254, 241, 207, 0.05)');
     expect(home?.bgColor).toBe('brand.pink');
     expect(home?.['--header-bg']).toBe('#FC3B7F');
-    expect(home?.['--grid-line']).toBe('#FD5791');
+    expect(home?.bgImage).toBe('none');
     expect(globalCss['*:focus-visible']?.outline).toBe(
       '2px solid {colors.cobalt.400}',
     );

@@ -27,8 +27,12 @@ export function HomeHero({ copy }: HomeHeroProps) {
       data-home-hero=""
       position="relative"
       overflow="hidden"
-      pt={{ base: '8', md: '12' }}
-      pb={{ base: '10', md: '14' }}
+      minH="100svh"
+      display="flex"
+      alignItems="center"
+      bg="brand.pink"
+      backgroundImage="none"
+      py={{ base: '8', md: '10' }}
     >
       <HeroStars />
       <Container maxW="7xl" position="relative" zIndex="2">

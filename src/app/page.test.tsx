@@ -25,7 +25,7 @@ describe('home page', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
 
     const hero = document.querySelector('[data-home-hero]');
     expect(hero).toBeInTheDocument();
@@ -59,9 +59,8 @@ describe('home page', () => {
       expect(star).toHaveAttribute('aria-hidden', 'true');
     });
 
-    expect(screen.getByText(copy.home.footer.processing)).toBeInTheDocument();
-    expect(screen.getByText(copy.home.footer.stack)).toBeInTheDocument();
     expect(screen.queryByText('Pocketbox')).not.toBeInTheDocument();
+    expect(screen.queryByText(/WASM|WebAssembly|Web Workers/i)).toBeNull();
   });
 
   it('filters the catalog by search and category', () => {

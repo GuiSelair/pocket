@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { Flex, SkipNavContent, SkipNavLink } from '@chakra-ui/react';
 import { usePathname } from 'next/navigation';
 
-import { HomeFooter } from '@/components/home/HomeFooter';
 import { AppFooter } from '@/components/navigation/AppFooter';
 import { AppHeader } from '@/components/navigation/AppHeader';
 import { AppProviders } from '@/components/providers/AppProviders';
@@ -40,7 +39,7 @@ function AppFrameSurface({ children, surface }: AppFrameSurfaceProps) {
         >
           {children}
         </SkipNavContent>
-        {isHome ? <HomeFooter /> : <AppFooter />}
+        {isHome ? null : <AppFooter />}
       </Flex>
     </>
   );

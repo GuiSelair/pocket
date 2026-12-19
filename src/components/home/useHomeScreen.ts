@@ -43,7 +43,7 @@ export function useHomeScreen(): HomeScreenModel {
           title: text.title,
           description: text.description,
           category: copy.home.catalog.categories[tool.category],
-          engine: copy.home.catalog.engines[tool.engine],
+          engine: '',
         };
       }),
     [category, copy, query],

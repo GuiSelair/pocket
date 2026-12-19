@@ -13,7 +13,7 @@ function textFor(tool: (typeof catalogTools)[number]) {
     title: text.title,
     description: text.description,
     category: copy.home.catalog.categories[tool.category],
-    engine: copy.home.catalog.engines[tool.engine],
+    engine: '',
   };
 }
 

@@ -3,122 +3,136 @@ import { Box } from '@chakra-ui/react';
 interface HeroStar {
   color: '#FEF1CF' | '#0032A8';
   size: number;
-  top: { base: string; lg: string };
-  left: { base: string; lg: string };
+  top?: string;
+  right?: string;
+  bottom?: string;
+  left?: string;
   duration: string;
   delay: string;
 }
 
-const stars: readonly HeroStar[] = [
+const clusterStars: readonly HeroStar[] = [
   {
     color: '#FEF1CF',
     size: 14,
-    top: { base: '2%', lg: '6%' },
-    left: { base: '86%', lg: '43%' },
+    top: '-4%',
+    left: '10%',
     duration: '2.4s',
     delay: '0.1s',
   },
   {
     color: '#0032A8',
     size: 18,
-    top: { base: '52%', lg: '12%' },
-    left: { base: '90%', lg: '52%' },
+    top: '2%',
+    right: '-2%',
     duration: '3.2s',
     delay: '0.7s',
   },
   {
     color: '#FEF1CF',
     size: 11,
-    top: { base: '56%', lg: '22%' },
-    left: { base: '92%', lg: '61%' },
+    top: '18%',
+    left: '-3%',
     duration: '2.7s',
     delay: '1.3s',
   },
   {
     color: '#0032A8',
     size: 13,
-    top: { base: '28%', lg: '8%' },
-    left: { base: '78%', lg: '94%' },
+    top: '28%',
+    right: '-4%',
     duration: '3.6s',
     delay: '0.4s',
   },
   {
     color: '#FEF1CF',
     size: 16,
-    top: { base: '58%', lg: '34%' },
-    left: { base: '8%', lg: '58%' },
+    top: '46%',
+    left: '-5%',
     duration: '2.9s',
     delay: '1.8s',
   },
   {
     color: '#0032A8',
     size: 10,
-    top: { base: '42%', lg: '58%' },
-    left: { base: '88%', lg: '96%' },
+    top: '58%',
+    right: '-3%',
     duration: '3.4s',
     delay: '2.2s',
   },
   {
     color: '#FEF1CF',
     size: 12,
-    top: { base: '64%', lg: '88%' },
-    left: { base: '4%', lg: '34%' },
+    bottom: '8%',
+    left: '-2%',
     duration: '2.2s',
     delay: '0.9s',
   },
   {
     color: '#0032A8',
     size: 15,
-    top: { base: '46%', lg: '78%' },
-    left: { base: '94%', lg: '55%' },
+    bottom: '-2%',
+    right: '12%',
     duration: '3.8s',
     delay: '1.5s',
   },
   {
     color: '#FEF1CF',
     size: 9,
-    top: { base: '3%', lg: '4%' },
-    left: { base: '68%', lg: '36%' },
+    top: '-8%',
+    left: '72%',
     duration: '2.5s',
     delay: '0.3s',
   },
   {
     color: '#0032A8',
     size: 12,
-    top: { base: '50%', lg: '16%' },
-    left: { base: '4%', lg: '50%' },
+    bottom: '2%',
+    right: '-8%',
     duration: '3.0s',
     delay: '1.1s',
   },
+];
+
+interface OpenStar {
+  color: '#FEF1CF' | '#0032A8';
+  size: number;
+  top: { base: string; lg: string };
+  left: { base: string; lg: string };
+  duration: string;
+  delay: string;
+}
+
+const openStars: readonly OpenStar[] = [
   {
     color: '#FEF1CF',
     size: 17,
-    top: { base: '70%', lg: '48%' },
-    left: { base: '86%', lg: '54%' },
+    top: { base: '3%', lg: '8%' },
+    left: { base: '78%', lg: '46%' },
     duration: '3.5s',
     delay: '1.6s',
   },
   {
     color: '#0032A8',
     size: 11,
-    top: { base: '78%', lg: '92%' },
-    left: { base: '6%', lg: '22%' },
+    top: { base: '46%', lg: '86%' },
+    left: { base: '6%', lg: '8%' },
     duration: '2.6s',
     delay: '2.0s',
   },
   {
     color: '#FEF1CF',
     size: 13,
-    top: { base: '86%', lg: '90%' },
-    left: { base: '88%', lg: '48%' },
+    top: { base: '3%', lg: '88%' },
+    left: { base: '62%', lg: '36%' },
     duration: '3.1s',
     delay: '2.4s',
   },
   {
     color: '#0032A8',
     size: 16,
-    top: { base: '92%', lg: '92%' },
-    left: { base: '92%', lg: '8%' },
+    top: { base: '42%', lg: '18%' },
+    left: { base: '92%', lg: '94%' },
     duration: '4.0s',
     delay: '0.6s',
   },
@@ -141,6 +155,42 @@ function StarMark({ color, size }: { color: string; size: number }) {
   );
 }
 
+function Star({ star }: { star: HeroStar }) {
+  return (
+    <Box
+      className="hero-star"
+      aria-hidden="true"
+      position="absolute"
+      top={star.top}
+      right={star.right}
+      bottom={star.bottom}
+      left={star.left}
+      style={{
+        animationDuration: star.duration,
+        animationDelay: star.delay,
+      }}
+    >
+      <StarMark color={star.color} size={star.size} />
+    </Box>
+  );
+}
+
+export function CompactStars() {
+  return (
+    <Box
+      aria-hidden="true"
+      position="absolute"
+      inset="0"
+      pointerEvents="none"
+      zIndex="1"
+    >
+      {clusterStars.map((star) => (
+        <Star key={`${star.duration}-${star.delay}`} star={star} />
+      ))}
+    </Box>
+  );
+}
+
 export function HeroStars() {
   return (
     <Box
@@ -150,9 +200,9 @@ export function HeroStars() {
       pointerEvents="none"
       zIndex="1"
     >
-      {stars.map((star) => (
+      {openStars.map((star) => (
         <Box
-          key={`${star.color}-${star.duration}-${star.delay}`}
+          key={`${star.duration}-${star.delay}`}
           className="hero-star"
           aria-hidden="true"
           position="absolute"

@@ -15,16 +15,19 @@ describe('i18n', () => {
 
     expect(copy.home.hero.title).toBe('POCKET');
     expect(copy.home.hero.subtitle).toBe(
-      'OPERAÇÕES PESADAS NO NAVEGADOR. ZERO BACKEND.',
+      'FERRAMENTAS RÁPIDAS PARA O SEU DIA A DIA.',
     );
     expect(copy.home.hero.description).toBe(
-      'Tudo roda localmente no seu dispositivo com WebAssembly e Web Workers.',
+      'Edite imagens, PDFs, áudios e arquivos em segundos, sem instalar nada e sem enviar seus arquivos para ninguém.',
     );
     expect(copy.home.hero.viewTools).toBe('VER FERRAMENTAS ↓');
-    expect(copy.home.hero.localBadge).toBe('100% LOCAL · 0 KB ENVIADOS');
+    expect(copy.home.hero.localBadge).toBe('PRIVADO · SEM CADASTRO');
+    expect(copy.home.catalog.title).toBe(
+      'Escolha uma ferramenta e comece agora',
+    );
     expect(copy.home.catalog.categories.all).toBe('TODAS');
-    expect(copy.home.footer.processing).toBe(
-      'POCKET · PROCESSAMENTO 100% LOCAL NO NAVEGADOR',
+    expect(copy.home.catalog.tools['local-archiver'].title).toBe(
+      'Compactador de Arquivos',
     );
     expect(copy.header.homeLabel).toBe('Pocket, página inicial');
   });

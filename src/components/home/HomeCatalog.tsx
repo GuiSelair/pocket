@@ -70,7 +70,7 @@ interface ToolCardProps {
 
 function ToolCard({ tool, copy }: ToolCardProps) {
   const text = copy.tools[tool.id];
-  const tag = `${copy.categories[tool.category]} · ${copy.engines[tool.engine]}`;
+  const tag = copy.categories[tool.category];
 
   return (
     <Flex

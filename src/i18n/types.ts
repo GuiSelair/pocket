@@ -1,8 +1,4 @@
-import type {
-  CatalogCategory,
-  CatalogEngine,
-  CatalogToolId,
-} from '@/tools/registry';
+import type { CatalogCategory, CatalogToolId } from '@/tools/registry';
 
 export interface Messages {
   meta: {
@@ -31,12 +27,7 @@ export interface Messages {
       soon: string;
       open: string;
       categories: Record<CatalogCategory | 'all', string>;
-      engines: Record<CatalogEngine, string>;
       tools: Record<CatalogToolId, { title: string; description: string }>;
-    };
-    footer: {
-      processing: string;
-      stack: string;
     };
   };
   internalFooter: {
