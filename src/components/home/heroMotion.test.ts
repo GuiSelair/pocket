@@ -11,7 +11,9 @@ describe('hero motion', () => {
     expect(css).toContain('@keyframes pocket-twinkle');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('@keyframes pocket-drift');
+    expect(css).toContain('@keyframes pocket-load');
     expect(css).toContain('animation: none');
     expect(css).toContain('.hero-doodle');
+    expect(css).toContain('.hero-load-spin');
   });
 });

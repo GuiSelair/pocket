@@ -50,14 +50,24 @@ describe('home page', () => {
     const stars = hero?.querySelectorAll('.hero-star') ?? [];
     expect(stars).toHaveLength(24);
     const doodles = [...(hero?.querySelectorAll('.hero-doodle svg') ?? [])];
-    expect(doodles).toHaveLength(6);
+    expect(doodles).toHaveLength(3);
+    expect(
+      [...(hero?.querySelectorAll('[data-hero-doodle]') ?? [])].map((doodle) =>
+        doodle.getAttribute('data-hero-doodle'),
+      ),
+    ).toEqual(['file', 'camera', 'loading']);
     doodles.forEach((doodle) => {
       expect(doodle).toHaveAttribute('shape-rendering', 'crispEdges');
-      expect(Number(doodle.getAttribute('width'))).toBeGreaterThanOrEqual(32);
-      expect(Number(doodle.getAttribute('width'))).toBeLessThanOrEqual(40);
-      expect(Number(doodle.getAttribute('height'))).toBeGreaterThanOrEqual(32);
-      expect(Number(doodle.getAttribute('height'))).toBeLessThanOrEqual(48);
+      expect(Number(doodle.getAttribute('width'))).toBeGreaterThanOrEqual(36);
+      expect(Number(doodle.getAttribute('width'))).toBeLessThanOrEqual(44);
+      expect(Number(doodle.getAttribute('height'))).toBeGreaterThanOrEqual(36);
+      expect(Number(doodle.getAttribute('height'))).toBeLessThanOrEqual(44);
     });
+    expect(hero?.querySelectorAll('.hero-load-seg')).toHaveLength(8);
+    expect(hero?.querySelector('.hero-load-spin')).toHaveAttribute(
+      'shape-rendering',
+      'crispEdges',
+    );
     const doodleMarks = [...(hero?.querySelectorAll('.hero-doodle') ?? [])];
     const doodleDurations = doodleMarks.map(
       (doodle) => (doodle as HTMLElement).style.animationDuration,

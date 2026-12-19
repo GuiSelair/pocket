@@ -28,138 +28,141 @@ function PixelSvg({
   );
 }
 
-function Cursor() {
+function PixelGrid({ rows }: { rows: readonly string[] }) {
   return (
-    <PixelSvg viewBox="0 0 7 8" width={40} height={48}>
-      <rect x="0" y="0" width="1" height="7" fill={cobalt} />
-      <rect x="1" y="1" width="1" height="1" fill={cobalt} />
-      <rect x="2" y="2" width="1" height="1" fill={cobalt} />
-      <rect x="3" y="3" width="1" height="1" fill={cobalt} />
-      <rect x="4" y="4" width="1" height="1" fill={cobalt} />
-      <rect x="1" y="5" width="4" height="1" fill={cobalt} />
-      <rect x="1" y="6" width="2" height="1" fill={cobalt} />
+    <PixelSvg viewBox="0 0 16 16" width={40} height={40}>
+      {rows.flatMap((row, y) =>
+        [...row].flatMap((cell, x) =>
+          cell === '#'
+            ? [
+                <rect
+                  key={`${x}-${y}`}
+                  x={x}
+                  y={y}
+                  width="1"
+                  height="1"
+                  fill={cobalt}
+                />,
+              ]
+            : [],
+        ),
+      )}
     </PixelSvg>
   );
 }
 
 function FileMark() {
   return (
-    <PixelSvg viewBox="0 0 8 10" width={36} height={44}>
-      <rect x="1" y="0" width="5" height="1" fill={cobalt} />
-      <rect x="1" y="0" width="1" height="10" fill={cobalt} />
-      <rect x="6" y="2" width="1" height="8" fill={cobalt} />
-      <rect x="1" y="9" width="6" height="1" fill={cobalt} />
-      <rect x="5" y="0" width="1" height="3" fill={cobalt} />
-      <rect x="5" y="2" width="2" height="1" fill={cobalt} />
-      <rect x="3" y="4" width="3" height="1" fill={cobalt} />
-      <rect x="3" y="6" width="3" height="1" fill={cobalt} />
-    </PixelSvg>
+    <PixelGrid
+      rows={[
+        '................',
+        '...#########....',
+        '...#.......##...',
+        '...#.......##...',
+        '...#........#...',
+        '...#..#####.#...',
+        '...#........#...',
+        '...#..#####.#...',
+        '...#........#...',
+        '...#..####..#...',
+        '...#........#...',
+        '...#........#...',
+        '...##########...',
+        '................',
+        '................',
+        '................',
+      ]}
+    />
   );
 }
 
-function CropFrame() {
+function CameraMark() {
   return (
-    <PixelSvg viewBox="0 0 9 9" width={40} height={40}>
-      <rect x="0" y="0" width="3" height="1" fill={cobalt} />
-      <rect x="0" y="0" width="1" height="3" fill={cobalt} />
-      <rect x="6" y="0" width="3" height="1" fill={cobalt} />
-      <rect x="8" y="0" width="1" height="3" fill={cobalt} />
-      <rect x="0" y="8" width="3" height="1" fill={cobalt} />
-      <rect x="0" y="6" width="1" height="3" fill={cobalt} />
-      <rect x="6" y="8" width="3" height="1" fill={cobalt} />
-      <rect x="8" y="6" width="1" height="3" fill={cobalt} />
-    </PixelSvg>
+    <PixelGrid
+      rows={[
+        '................',
+        '.....######.....',
+        '.....######..##.',
+        '..##############',
+        '..#............#',
+        '..#....####....#',
+        '..#...#....#...#',
+        '..#...#.##.#...#',
+        '..#...#....#...#',
+        '..#....####....#',
+        '..#............#',
+        '..##############',
+        '................',
+        '................',
+        '................',
+        '................',
+      ]}
+    />
   );
 }
 
-function Bolt() {
-  return (
-    <PixelSvg viewBox="0 0 6 8" width={32} height={44}>
-      <rect x="3" y="0" width="2" height="2" fill={cobalt} />
-      <rect x="2" y="2" width="2" height="2" fill={cobalt} />
-      <rect x="1" y="3" width="4" height="2" fill={cobalt} />
-      <rect x="2" y="5" width="2" height="2" fill={cobalt} />
-      <rect x="1" y="6" width="2" height="2" fill={cobalt} />
-    </PixelSvg>
-  );
-}
+const loadingSegments = [
+  { x: 7, y: 1, opacity: 1 },
+  { x: 11, y: 3, opacity: 0.88 },
+  { x: 13, y: 7, opacity: 0.76 },
+  { x: 11, y: 11, opacity: 0.64 },
+  { x: 7, y: 13, opacity: 0.54 },
+  { x: 3, y: 11, opacity: 0.46 },
+  { x: 1, y: 7, opacity: 0.4 },
+  { x: 3, y: 3, opacity: 0.34 },
+] as const;
 
-function Hourglass() {
+function LoadingMark() {
   return (
-    <PixelSvg viewBox="0 0 7 9" width={32} height={44}>
-      <rect x="0" y="0" width="7" height="1" fill={cobalt} />
-      <rect x="1" y="1" width="5" height="1" fill={cobalt} />
-      <rect x="2" y="2" width="3" height="1" fill={cobalt} />
-      <rect x="3" y="3" width="1" height="3" fill={cobalt} />
-      <rect x="2" y="6" width="3" height="1" fill={cobalt} />
-      <rect x="1" y="7" width="5" height="1" fill={cobalt} />
-      <rect x="0" y="8" width="7" height="1" fill={cobalt} />
-    </PixelSvg>
-  );
-}
-
-function Diamond() {
-  return (
-    <PixelSvg viewBox="0 0 7 7" width={32} height={32}>
-      <rect x="3" y="0" width="1" height="1" fill={cobalt} />
-      <rect x="2" y="1" width="3" height="1" fill={cobalt} />
-      <rect x="1" y="2" width="5" height="1" fill={cobalt} />
-      <rect x="0" y="3" width="7" height="1" fill={cobalt} />
-      <rect x="1" y="4" width="5" height="1" fill={cobalt} />
-      <rect x="2" y="5" width="3" height="1" fill={cobalt} />
-      <rect x="3" y="6" width="1" height="1" fill={cobalt} />
-    </PixelSvg>
+    <svg
+      className="hero-load-spin"
+      viewBox="0 0 16 16"
+      width={40}
+      height={40}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {loadingSegments.map((segment) => (
+        <rect
+          key={`${segment.x}-${segment.y}`}
+          className="hero-load-seg"
+          x={segment.x}
+          y={segment.y}
+          width="2"
+          height="2"
+          fill={cobalt}
+          opacity={segment.opacity}
+        />
+      ))}
+    </svg>
   );
 }
 
 const doodles = [
   {
-    name: 'cursor',
-    top: { base: '42%', lg: '74%' },
-    left: { base: '84%', lg: '54%' },
-    duration: '5.2s',
-    delay: '0.2s',
-    mark: <Cursor />,
-  },
-  {
     name: 'file',
-    top: { base: '48%', lg: '12%' },
-    left: { base: '4%', lg: '36%' },
-    duration: '6.1s',
-    delay: '0.8s',
+    top: { base: '2%', lg: '8%' },
+    left: { base: '6%', lg: '34%' },
+    duration: '5.8s',
+    delay: '0.3s',
     mark: <FileMark />,
   },
   {
-    name: 'crop',
-    top: { base: '90%', lg: '82%' },
-    left: { base: '62%', lg: '28%' },
-    duration: '5.6s',
-    delay: '1.4s',
-    mark: <CropFrame />,
-  },
-  {
-    name: 'bolt',
-    top: { base: '78%', lg: '86%' },
-    left: { base: '84%', lg: '48%' },
-    duration: '4.8s',
-    delay: '1.9s',
-    mark: <Bolt />,
-  },
-  {
-    name: 'hourglass',
-    top: { base: '2%', lg: '6%' },
-    left: { base: '84%', lg: '52%' },
+    name: 'camera',
+    top: { base: '88%', lg: '84%' },
+    left: { base: '16%', lg: '18%' },
     duration: '6.4s',
-    delay: '0.5s',
-    mark: <Hourglass />,
+    delay: '1.1s',
+    mark: <CameraMark />,
   },
   {
-    name: 'diamond',
-    top: { base: '88%', lg: '88%' },
-    left: { base: '8%', lg: '6%' },
-    duration: '5.9s',
-    delay: '1.1s',
-    mark: <Diamond />,
+    name: 'loading',
+    top: { base: '90%', lg: '86%' },
+    left: { base: '72%', lg: '48%' },
+    duration: '5.2s',
+    delay: '1.7s',
+    mark: <LoadingMark />,
   },
 ] as const;
 
@@ -176,6 +179,7 @@ export function HeroDoodles() {
         <Box
           key={doodle.name}
           className="hero-doodle"
+          data-hero-doodle={doodle.name}
           aria-hidden="true"
           position="absolute"
           top={doodle.top}
