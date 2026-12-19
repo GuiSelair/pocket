@@ -21,7 +21,6 @@ describe('i18n', () => {
       'Edite imagens, PDFs, áudios e arquivos em segundos, sem instalar nada e sem enviar seus arquivos para ninguém.',
     );
     expect(copy.home.hero.viewTools).toBe('VER FERRAMENTAS ↓');
-    expect(copy.home.hero.localBadge).toBe('PRIVADO · SEM CADASTRO');
     expect(copy.home.catalog.title).toBe(
       'Escolha uma ferramenta e comece agora',
     );

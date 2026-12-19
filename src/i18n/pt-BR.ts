@@ -17,7 +17,6 @@ export const ptBR: Messages = {
       description:
         'Edite imagens, PDFs, áudios e arquivos em segundos, sem instalar nada e sem enviar seus arquivos para ninguém.',
       viewTools: 'VER FERRAMENTAS ↓',
-      localBadge: 'PRIVADO · SEM CADASTRO',
     },
     catalog: {
       eyebrow: 'FERRAMENTAS',

@@ -15,7 +15,6 @@ export interface Messages {
       subtitle: string;
       description: string;
       viewTools: string;
-      localBadge: string;
     };
     catalog: {
       eyebrow: string;

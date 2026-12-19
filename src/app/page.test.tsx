@@ -38,7 +38,9 @@ describe('home page', () => {
     expect(
       screen.getByRole('link', { name: copy.home.hero.viewTools }),
     ).toHaveAttribute('href', '#tools');
-    expect(screen.getByText(copy.home.hero.localBadge)).toBeInTheDocument();
+    expect(
+      screen.queryByText('PRIVADO · SEM CADASTRO'),
+    ).not.toBeInTheDocument();
 
     const art = hero?.querySelector('img');
     expect(art).toHaveAttribute('src', '/brand/pocket-hero-compact.png');
@@ -46,7 +48,10 @@ describe('home page', () => {
     expect(art).toHaveClass('hero-compact-float');
 
     const stars = hero?.querySelectorAll('.hero-star') ?? [];
-    expect(stars).toHaveLength(14);
+    expect(stars).toHaveLength(24);
+    expect(
+      hero?.querySelectorAll('.hero-doodle').length,
+    ).toBeGreaterThanOrEqual(6);
     const durations = [...stars].map(
       (star) => (star as HTMLElement).style.animationDuration,
     );

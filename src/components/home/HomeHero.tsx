@@ -1,13 +1,6 @@
-import {
-  Box,
-  Button,
-  Container,
-  Grid,
-  Heading,
-  HStack,
-  Text,
-} from '@chakra-ui/react';
+import { Box, Button, Container, Grid, Heading, Text } from '@chakra-ui/react';
 
+import { HeroDoodles } from '@/components/brand/HeroDoodles';
 import { HeroStars } from '@/components/brand/HeroStars';
 import { IsometricCompact } from '@/components/brand/IsometricCompact';
 import { creamButtonProps } from '@/components/ui/buttonStyles';
@@ -35,6 +28,7 @@ export function HomeHero({ copy }: HomeHeroProps) {
       py={{ base: '8', md: '10' }}
     >
       <HeroStars />
+      <HeroDoodles />
       <Container maxW="7xl" position="relative" zIndex="2">
         <Grid
           templateColumns={{
@@ -80,28 +74,11 @@ export function HomeHero({ copy }: HomeHeroProps) {
             >
               {copy.description}
             </Text>
-            <HStack mt={{ base: '6', md: '8' }} gap="3" wrap="wrap">
+            <Box mt={{ base: '6', md: '8' }}>
               <Button asChild {...creamButtonProps} h="12" px="5">
                 <a href="#tools">{copy.viewTools}</a>
               </Button>
-              <Box
-                as="p"
-                display="inline-flex"
-                alignItems="center"
-                h="12"
-                px="5"
-                bg="brand.cobalt"
-                color="brand.cream"
-                borderRadius="sm"
-                fontFamily="mono"
-                fontWeight="700"
-                fontSize="sm"
-                letterSpacing="0.08em"
-                textTransform="uppercase"
-              >
-                {copy.localBadge}
-              </Box>
-            </HStack>
+            </Box>
           </Box>
           <Box
             w="100%"
