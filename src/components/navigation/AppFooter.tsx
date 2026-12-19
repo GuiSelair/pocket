@@ -1,9 +1,12 @@
 import { Box, Container, Flex, Link, Text } from '@chakra-ui/react';
 
 import { siteConfig } from '@/config/site';
+import { getMessages } from '@/i18n';
 import { plumSurfaceCss } from '@/theme/surfaces';
 
 export function AppFooter() {
+  const copy = getMessages().internalFooter;
+
   return (
     <Box
       as="footer"
@@ -21,15 +24,12 @@ export function AppFooter() {
           py="4"
           minH="16"
         >
-          <Text fontSize="sm">
-            Pocket executa operações pesadas no navegador, com workers e WASM,
-            sem backend.
-          </Text>
+          <Text fontSize="sm">{copy.summary}</Text>
           <Link
             href={siteConfig.repositoryUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Pocket no GitHub (abre em uma nova aba)"
+            aria-label={copy.githubLabel}
             fontFamily="mono"
             fontSize="sm"
             fontWeight="500"
@@ -39,7 +39,7 @@ export function AppFooter() {
             textDecoration="none"
             _hover={{ textDecoration: 'none', color: 'cobalt.400' }}
           >
-            GitHub
+            {copy.github}
           </Link>
         </Flex>
       </Container>

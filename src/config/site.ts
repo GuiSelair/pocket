@@ -1,8 +1,10 @@
+import { getMessages } from '@/i18n';
+
+const messages = getMessages();
+
 export const siteConfig = {
-  name: 'Pocket',
-  title: 'Pocket',
-  description:
-    'Operações pesadas 100% locais no navegador, com Web Workers e ' +
-    'WebAssembly, sem backend.',
+  name: messages.meta.title,
+  title: messages.meta.title,
+  description: messages.meta.description,
   repositoryUrl: 'https://github.com/GuiSelair/pocket',
 } as const;

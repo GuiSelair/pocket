@@ -1,23 +1,31 @@
 import NextLink from 'next/link';
-import { Link } from '@chakra-ui/react';
+import { Box, Link } from '@chakra-ui/react';
+
+import { CompactEmblem } from '@/components/brand/CompactEmblem';
+import { getMessages } from '@/i18n';
 
 export function BrandLogo() {
+  const label = getMessages().header.homeLabel;
+
   return (
     <Link
       asChild
+      aria-label={label}
+      display="inline-flex"
+      alignItems="center"
+      justifyContent="center"
+      minW="11"
+      minH="11"
       width="fit-content"
       justifySelf="start"
-      color="brand.cream"
-      fontFamily="brand"
-      fontSize={{ base: 'xl', md: '2xl' }}
-      fontWeight="700"
-      lineHeight="1"
-      letterSpacing="0.04em"
-      textTransform="uppercase"
       textDecoration="none"
       _hover={{ textDecoration: 'none', opacity: 0.85 }}
     >
-      <NextLink href="/">Pocket</NextLink>
+      <NextLink href="/">
+        <Box w="10" h="auto">
+          <CompactEmblem />
+        </Box>
+      </NextLink>
     </Link>
   );
 }
