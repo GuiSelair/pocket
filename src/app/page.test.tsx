@@ -30,7 +30,7 @@ describe('home shell', () => {
 
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent('Pocketbox');
+    expect(headings[0]).toHaveTextContent('Pocket');
     expect(screen.getByText(/Poder pesado no navegador/i)).toBeInTheDocument();
   });
 
@@ -64,7 +64,7 @@ describe('home shell', () => {
       'href',
       '#wasm',
     );
-    expect(screen.getByRole('link', { name: 'Pocketbox' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Pocket' })).toHaveAttribute(
       'href',
       '/',
     );

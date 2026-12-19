@@ -1,8 +1,8 @@
 export const siteConfig = {
-  name: 'Pocketbox',
-  title: 'Pocketbox',
+  name: 'Pocket',
+  title: 'Pocket',
   description:
-    'Caixa de ferramentas no navegador para edição simples de imagem, ' +
-    'PDF e áudio, em português e inglês.',
-  repositoryUrl: 'https://github.com/GuiSelair/pocketbox',
+    'Operações pesadas 100% locais no navegador, com Web Workers e ' +
+    'WebAssembly, sem backend.',
+  repositoryUrl: 'https://github.com/GuiSelair/pocket',
 } as const;

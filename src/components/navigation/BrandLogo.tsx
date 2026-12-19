@@ -17,7 +17,7 @@ export function BrandLogo() {
       textDecoration="none"
       _hover={{ textDecoration: 'none', opacity: 0.85 }}
     >
-      <NextLink href="/">Pocketbox</NextLink>
+      <NextLink href="/">Pocket</NextLink>
     </Link>
   );
 }

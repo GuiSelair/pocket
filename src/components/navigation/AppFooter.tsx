@@ -22,14 +22,14 @@ export function AppFooter() {
           minH="16"
         >
           <Text fontSize="sm">
-            Pocketbox executa operações pesadas no navegador, com workers e
-            WASM, sem backend.
+            Pocket executa operações pesadas no navegador, com workers e WASM,
+            sem backend.
           </Text>
           <Link
             href={siteConfig.repositoryUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Pocketbox no GitHub (abre em uma nova aba)"
+            aria-label="Pocket no GitHub (abre em uma nova aba)"
             fontFamily="mono"
             fontSize="sm"
             fontWeight="500"

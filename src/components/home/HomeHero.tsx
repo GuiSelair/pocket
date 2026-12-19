@@ -57,7 +57,7 @@ export function HomeHero() {
           textTransform="uppercase"
           maxW="11ch"
         >
-          Pocketbox
+          Pocket
         </Heading>
         <Text
           mt={{ base: '5', md: '6' }}
