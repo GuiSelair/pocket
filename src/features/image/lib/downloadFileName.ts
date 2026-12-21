@@ -1,0 +1,36 @@
+const SUFFIX_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+const EXTENSION_BY_TYPE: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+function randomSuffix(length = 5) {
+  let suffix = '';
+  for (let index = 0; index < length; index += 1) {
+    const position = Math.floor(Math.random() * SUFFIX_ALPHABET.length);
+    suffix += SUFFIX_ALPHABET[position];
+  }
+  return suffix;
+}
+
+function baseName(fileName: string) {
+  return fileName.replace(/\.[^.]+$/, '') || 'imagem';
+}
+
+export function buildCompressedDownloadName(fileName: string, type: string) {
+  const extension = EXTENSION_BY_TYPE[type] ?? 'jpg';
+  return `${baseName(fileName)}-comprimida-${randomSuffix()}.${extension}`;
+}
+
+export function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
