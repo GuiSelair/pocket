@@ -28,6 +28,7 @@ describe('internal header', () => {
   it('maps only the home path to the headerless surface', () => {
     expect(surfaceFromPath('/')).toBe('home');
     expect(surfaceFromPath('/compress-image')).toBe('internal');
+    expect(surfaceFromPath('/convert-image')).toBe('internal');
   });
 
   it('shows the hero pocket logo and the pocket name as a home link', () => {
@@ -106,5 +107,10 @@ describe('internal header', () => {
         name: copy.home.catalog.tools['compress-image'].title,
       }),
     ).toHaveAttribute('href', '/compress-image');
+    expect(
+      within(menu).getByRole('link', {
+        name: copy.home.catalog.tools['convert-image'].title,
+      }),
+    ).toHaveAttribute('href', '/convert-image');
   });
 });

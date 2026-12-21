@@ -21,6 +21,13 @@ export const catalogTools = [
     status: 'ready',
     href: '/compress-image',
   },
+  {
+    id: 'convert-image',
+    category: 'image',
+    engine: 'worker',
+    status: 'ready',
+    href: '/convert-image',
+  },
 ] as const;
 
 export type CatalogTool = (typeof catalogTools)[number];
@@ -56,6 +63,19 @@ export function getReadyCatalogTools<Tool extends { status: CatalogStatus }>(
   tools: readonly Tool[],
 ): Tool[] {
   return tools.filter((tool) => tool.status === 'ready');
+}
+
+export function getRelatedImageTools<
+  Tool extends {
+    id: string;
+    status: CatalogStatus;
+    category: CatalogCategory;
+    href: string;
+  },
+>(tools: readonly Tool[], currentToolId: string): Tool[] {
+  return getReadyCatalogTools(tools).filter(
+    (tool) => tool.category === 'image' && tool.id !== currentToolId,
+  );
 }
 
 export function getHeaderCatalogTools<

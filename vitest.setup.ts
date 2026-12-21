@@ -20,6 +20,8 @@ class TestOffscreenCanvas {
 
   getContext() {
     return {
+      fillStyle: '',
+      fillRect() {},
       drawImage() {},
     };
   }

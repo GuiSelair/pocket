@@ -24,6 +24,16 @@ import { getMessages } from '@/i18n';
 const copy = getMessages();
 const forbiddenTerms =
   /WASM|WebAssembly|Web Workers|main thread|backend|datasets/i;
+const push = vi.fn();
+
+vi.mock('next/navigation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('next/navigation')>();
+  return {
+    ...actual,
+    usePathname: () => '/compress-image',
+    useRouter: () => ({ push }),
+  };
+});
 
 function renderCompressPage() {
   return render(
@@ -40,6 +50,7 @@ async function chooseImage(file: File) {
 
 describe('compress image page', () => {
   beforeEach(async () => {
+    push.mockReset();
     await clearImageStore();
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
@@ -237,6 +248,11 @@ describe('compress image page', () => {
     await acceptCurrentImage(accepted);
 
     renderCompressPage();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    );
 
     expect(
       await screen.findByRole('button', { name: copy.home.compress.download }),
@@ -274,12 +290,55 @@ describe('compress image page', () => {
     });
   });
 
-  it('restores the saved image after the page is opened again', async () => {
+  it('asks how to continue when a saved image is still valid', async () => {
     await saveOriginalImage(
       createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
     );
 
     renderCompressPage();
+
+    expect(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: copy.home.continuity.useOriginal }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: copy.home.continuity.chooseAnother }),
+    ).toBeInTheDocument();
+  });
+
+  it('hides the saved file name after choosing another image', async () => {
+    await saveOriginalImage(
+      createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
+    );
+
+    renderCompressPage();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.chooseAnother,
+      }),
+    );
+
+    expect(
+      screen.getByRole('button', { name: copy.home.compress.chooseImage }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('capa.webp')).not.toBeInTheDocument();
+  });
+
+  it('restores the saved image after choosing to continue', async () => {
+    await saveOriginalImage(
+      createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
+    );
+
+    renderCompressPage();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    );
 
     const restoredName = await screen.findByText('capa.webp');
     expect(restoredName.tagName).toBe('STRONG');
@@ -287,6 +346,30 @@ describe('compress image page', () => {
     expect(
       screen.getByRole('button', { name: copy.home.compress.replaceImage }),
     ).toBeInTheDocument();
+  });
+
+  it('offers a shortcut to convert the current result after compressing', async () => {
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+
+    const shortcut = await screen.findByRole('link', {
+      name: copy.home.continuity.continueIn.replace(
+        '{tool}',
+        copy.home.catalog.tools['convert-image'].title,
+      ),
+    });
+    expect(shortcut).toHaveAttribute('href', '/convert-image');
+
+    fireEvent.click(shortcut);
+
+    await waitFor(async () => {
+      const session = await loadImageSession();
+      expect(session?.current.size).not.toBe(2000);
+    });
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/convert-image'));
   });
 
   it('clears the loaded image and returns to the initial upload state', async () => {

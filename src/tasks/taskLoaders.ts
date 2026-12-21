@@ -2,6 +2,10 @@ import type {
   CompressImageTaskPayload,
   CompressImageTaskResult,
 } from '@/features/image/lib/compressImageTask';
+import type {
+  ConvertImageTaskPayload,
+  ConvertImageTaskResult,
+} from '@/features/image/lib/convertImageTask';
 
 interface Task<Payload, Result> {
   payload: Payload;
@@ -11,6 +15,7 @@ interface Task<Payload, Result> {
 export interface TaskMap {
   smokeDouble: Task<number, number>;
   compressImage: Task<CompressImageTaskPayload, CompressImageTaskResult>;
+  convertImage: Task<ConvertImageTaskPayload, ConvertImageTaskResult>;
 }
 
 export type TaskName = keyof TaskMap;
@@ -35,5 +40,9 @@ export const taskLoaders: {
   compressImage: () =>
     import('@/features/image/lib/compressImageTask').then(
       (module) => module.compressImageInWorker,
+    ),
+  convertImage: () =>
+    import('@/features/image/lib/convertImageTask').then(
+      (module) => module.convertImageInWorker,
     ),
 };
