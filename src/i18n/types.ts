@@ -8,6 +8,12 @@ export interface Messages {
   skipToContent: string;
   header: {
     homeLabel: string;
+    brandName: string;
+    navLabel: string;
+    mobileNavLabel: string;
+    home: string;
+    openMenu: string;
+    closeMenu: string;
   };
   home: {
     hero: {
@@ -28,9 +34,35 @@ export interface Messages {
       categories: Record<CatalogCategory | 'all', string>;
       tools: Record<CatalogToolId, { title: string; description: string }>;
     };
+    compress: {
+      title: string;
+      description: string;
+      chooseImage: string;
+      replaceImage: string;
+      clearImage: string;
+      fileNameLabel: string;
+      formatsHint: string;
+      unsupportedFile: string;
+      fileTooLarge: string;
+      qualityLabel: string;
+      qualityValue: string;
+      lighter: string;
+      balanced: string;
+      highQuality: string;
+      before: string;
+      after: string;
+      reduction: string;
+      reductionUnderOnePercent: string;
+      sameSize: string;
+      increase: string;
+      increaseUnderOnePercent: string;
+      largerResult: string;
+      download: string;
+      previewAlt: string;
+      resultAlt: string;
+    };
   };
   internalFooter: {
-    summary: string;
     github: string;
     githubLabel: string;
   };

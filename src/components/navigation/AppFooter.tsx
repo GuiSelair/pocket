@@ -1,4 +1,4 @@
-import { Box, Container, Flex, Link, Text } from '@chakra-ui/react';
+import { Box, Container, Flex, Link } from '@chakra-ui/react';
 
 import { siteConfig } from '@/config/site';
 import { getMessages } from '@/i18n';
@@ -18,13 +18,12 @@ export function AppFooter() {
       <Container maxW="7xl">
         <Flex
           direction={{ base: 'column', sm: 'row' }}
-          justify="space-between"
+          justify="flex-end"
           align={{ base: 'flex-start', sm: 'center' }}
           gap="3"
           py="4"
           minH="16"
         >
-          <Text fontSize="sm">{copy.summary}</Text>
           <Link
             href={siteConfig.repositoryUrl}
             target="_blank"

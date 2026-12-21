@@ -1,6 +1,65 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
+import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, vi } from 'vitest';
+
+Object.defineProperty(globalThis, 'indexedDB', {
+  configurable: true,
+  writable: true,
+  value: new IDBFactory(),
+});
+
+class TestOffscreenCanvas {
+  width: number;
+  height: number;
+
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+  }
+
+  getContext() {
+    return {
+      drawImage() {},
+    };
+  }
+
+  async convertToBlob({
+    type = 'image/png',
+    quality = 1,
+  }: {
+    type?: string;
+    quality?: number;
+  } = {}) {
+    const size = Math.max(
+      1,
+      Math.round(this.width * this.height * quality * 10),
+    );
+    await new Promise((resolve) => {
+      setTimeout(resolve, 250);
+    });
+    return new Blob([new Uint8Array(size)], { type });
+  }
+}
+
+Object.defineProperty(globalThis, 'OffscreenCanvas', {
+  configurable: true,
+  writable: true,
+  value: TestOffscreenCanvas,
+});
+
+Object.defineProperty(globalThis, 'createImageBitmap', {
+  configurable: true,
+  writable: true,
+  value: async (blob: Blob) => {
+    const side = Math.max(1, Math.round(Math.sqrt(blob.size)));
+    return {
+      width: side,
+      height: side,
+      close() {},
+    };
+  },
+});
 
 vi.mock('@/tasks/createTaskWorker', async () => {
   const { createInMemoryWorker } = await import('@/test/createInMemoryWorker');

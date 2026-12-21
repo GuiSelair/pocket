@@ -8,7 +8,13 @@ export const ptBR: Messages = {
   },
   skipToContent: 'Pular para o conteúdo',
   header: {
-    homeLabel: 'Pocket, página inicial',
+    homeLabel: 'pocket, página inicial',
+    brandName: 'pocket',
+    navLabel: 'Ferramentas',
+    mobileNavLabel: 'Menu de ferramentas',
+    home: 'Início',
+    openMenu: 'Abrir menu',
+    closeMenu: 'Fechar menu',
   },
   home: {
     hero: {
@@ -37,42 +43,44 @@ export const ptBR: Messages = {
         archive: 'ARQUIVOS',
       },
       tools: {
-        'image-optimizer': {
-          title: 'Otimizador de Imagens',
+        'compress-image': {
+          title: 'Comprimir imagem',
           description:
-            'Reduza o tamanho e converta PNG, JPG e WebP em segundos, mantendo a qualidade.',
-        },
-        'pdf-merge-split': {
-          title: 'Juntar & Dividir PDF',
-          description:
-            'Reorganize, separe ou una páginas dos seus PDFs de forma simples e rápida.',
-        },
-        'audio-converter': {
-          title: 'Conversor de Áudio',
-          description:
-            'Corte e converta faixas de áudio para o formato que você precisa direto por aqui.',
-        },
-        'file-processor': {
-          title: 'Processador de Arquivos',
-          description:
-            'Filtre, limpe e converta arquivos grandes sem precisar abrir programas pesados.',
-        },
-        'gif-frames': {
-          title: 'Extrator de Frames & GIF',
-          description:
-            'Transforme trechos de vídeo em GIFs ou salve quadros em alta qualidade.',
-        },
-        'local-archiver': {
-          title: 'Compactador de Arquivos',
-          description:
-            'Crie e extraia arquivos ZIP pesados rapidinho, sem precisar subir nada na nuvem.',
+            'Deixe fotos JPG, PNG e WebP mais leves para enviar e guardar, no mesmo formato.',
         },
       },
     },
+    compress: {
+      title: 'Comprimir imagem',
+      description: 'JPG, PNG ou WebP, até 25 MB',
+      chooseImage: 'Escolher imagem',
+      replaceImage: 'Trocar imagem',
+      clearImage: 'Limpar imagem',
+      fileNameLabel: 'Nome do arquivo: {name}',
+      formatsHint: 'JPG, PNG ou WebP, até 25 MB',
+      unsupportedFile:
+        'Esse arquivo não é uma imagem JPG, PNG ou WebP. Escolha outro arquivo.',
+      fileTooLarge: 'Essa imagem passa de 25 MB. Escolha um arquivo menor.',
+      qualityLabel: 'Qualidade',
+      qualityValue: '{value}%',
+      lighter: 'Mais leve',
+      balanced: 'Equilibrado',
+      highQuality: 'Alta qualidade',
+      before: 'Antes',
+      after: 'Depois',
+      reduction: '{percent}% menor (-{delta})',
+      reductionUnderOnePercent: 'menos de 1% menor (-{delta})',
+      sameSize: 'mesmo tamanho',
+      increase: '{percent}% maior (+{delta})',
+      increaseUnderOnePercent: 'menos de 1% maior (+{delta})',
+      largerResult:
+        'O resultado ficou maior que a original. Você pode manter a imagem original ou testar Converter imagem.',
+      download: 'Download',
+      previewAlt: 'Prévia da imagem original',
+      resultAlt: 'Prévia da imagem comprimida',
+    },
   },
   internalFooter: {
-    summary:
-      'Pocket ajuda você a editar imagens, PDFs, áudios e arquivos em poucos passos.',
     github: 'GitHub',
     githubLabel: 'Pocket no GitHub (abre em uma nova aba)',
   },

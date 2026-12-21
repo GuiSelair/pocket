@@ -23,8 +23,12 @@ describe('brand assets', () => {
     });
   });
 
-  it('ships a pink favicon without the old SVG emblem', () => {
+  it('ships a square favicon from the hero pocket without the old SVG', () => {
     expect(existsSync('src/app/icon.svg')).toBe(false);
-    expect(pngSize('src/app/icon.png').width).toBeGreaterThan(300);
+    expect(existsSync('public/brand/pocket-logo.png')).toBe(true);
+    const icon = pngSize('src/app/icon.png');
+    expect(icon.width).toBe(icon.height);
+    expect(icon.width).toBeGreaterThanOrEqual(180);
+    expect(pngSize('public/brand/pocket-logo.png').width).toBeGreaterThan(0);
   });
 });

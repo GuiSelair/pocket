@@ -1,32 +1,28 @@
 'use client';
 
-import { useCallback, useMemo, useState, type ChangeEvent } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { getMessages, type Messages } from '@/i18n';
 import { filterCatalogTools } from '@/tools/filterCatalog';
 import {
   catalogTools,
+  shouldShowCategoryFilters,
   type CatalogCategory,
   type CatalogTool,
 } from '@/tools/registry';
 
 export interface HomeScreenModel {
   copy: Messages;
-  query: string;
   category: CatalogCategory | 'all';
   tools: CatalogTool[];
-  onQueryChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  showCategoryFilters: boolean;
   onCategoryChange: (category: CatalogCategory | 'all') => void;
 }
 
 export function useHomeScreen(): HomeScreenModel {
   const copy = getMessages();
-  const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CatalogCategory | 'all'>('all');
-
-  const onQueryChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    setQuery(event.target.value);
-  }, []);
+  const showCategoryFilters = shouldShowCategoryFilters(catalogTools);
 
   const onCategoryChange = useCallback(
     (nextCategory: CatalogCategory | 'all') => {
@@ -37,7 +33,7 @@ export function useHomeScreen(): HomeScreenModel {
 
   const tools = useMemo(
     () =>
-      filterCatalogTools(catalogTools, query, category, (tool) => {
+      filterCatalogTools(catalogTools, '', category, (tool) => {
         const text = copy.home.catalog.tools[tool.id];
         return {
           title: text.title,
@@ -46,15 +42,14 @@ export function useHomeScreen(): HomeScreenModel {
           engine: '',
         };
       }),
-    [category, copy, query],
+    [category, copy],
   );
 
   return {
     copy,
-    query,
     category,
     tools,
-    onQueryChange,
+    showCategoryFilters,
     onCategoryChange,
   };
 }
