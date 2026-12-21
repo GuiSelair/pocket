@@ -87,16 +87,26 @@ export function useCompressImageScreen(): CompressImageScreenModel {
   const copy = getMessages().home.compress;
   const inputQuality = useRef(DEFAULT_IMAGE_QUALITY);
   const qualityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settledTaskInput = useRef<CompressImageTaskPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [original, setOriginal] = useState<StoredImage | null>(null);
   const [current, setCurrent] = useState<StoredImage | null>(null);
   const [canRevert, setCanRevert] = useState(false);
   const [quality, setQuality] = useState(DEFAULT_IMAGE_QUALITY);
+  const [isAwaitingResult, setIsAwaitingResult] = useState(false);
   const [taskInput, setTaskInput] = useState<CompressImageTaskPayload | null>(
     null,
   );
 
   const { outcome, isPending } = useLatestTask(runCompressTask, taskInput);
+
+  useEffect(() => {
+    if (!taskInput || isPending || !outcome) return;
+    if (outcome.ok) settledTaskInput.current = taskInput;
+    if (taskInput.quality === inputQuality.current) {
+      setIsAwaitingResult(false);
+    }
+  }, [isPending, outcome, taskInput]);
 
   const previewBlob = useMemo(() => {
     if (!outcome?.ok) return null;
@@ -181,12 +191,20 @@ export function useCompressImageScreen(): CompressImageScreenModel {
       if (!original) return;
 
       clearQualityTimer();
+      const settledInput = settledTaskInput.current;
+      if (settledInput?.quality === clamped && !isPending) {
+        if (taskInput !== settledInput) setTaskInput(settledInput);
+        setIsAwaitingResult(false);
+        return;
+      }
+
+      setIsAwaitingResult(true);
       qualityTimer.current = setTimeout(() => {
         qualityTimer.current = null;
         void compressOriginal(original, clamped);
       }, QUALITY_DEBOUNCE_MS);
     },
-    [clearQualityTimer, compressOriginal, original],
+    [clearQualityTimer, compressOriginal, isPending, original, taskInput],
   );
 
   const onLighter = useCallback(() => {
@@ -228,7 +246,9 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     setCanRevert(false);
     setError(null);
     setQuality(DEFAULT_IMAGE_QUALITY);
+    setIsAwaitingResult(false);
     inputQuality.current = DEFAULT_IMAGE_QUALITY;
+    settledTaskInput.current = null;
     setTaskInput(null);
   }, [clearQualityTimer]);
 
@@ -242,7 +262,7 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     error,
     fileName: original?.name ?? current?.name ?? null,
     quality,
-    isProcessing: isPending,
+    isProcessing: isPending || isAwaitingResult,
     hasImage: Boolean(original),
     canRevert,
     originalPreviewUrl,

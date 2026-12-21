@@ -16,6 +16,7 @@ import {
   loadImageSession,
   saveOriginalImage,
 } from '@/features/image/lib/imageStore';
+import * as compressImageTask from '@/features/image/lib/compressImageTask';
 import { MAX_IMAGE_BYTES } from '@/features/image/lib/validateImageFile';
 import { getMessages } from '@/i18n';
 
@@ -286,7 +287,8 @@ describe('compress image page', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('debounces quality changes by 1 second before recompressing', async () => {
+  it('shows the skeleton immediately and compresses only after 1 second', async () => {
+    const compressSpy = vi.spyOn(compressImageTask, 'compressImageInWorker');
     renderCompressPage();
     await screen.findByLabelText(copy.home.compress.chooseImage);
     await chooseImage(
@@ -298,6 +300,7 @@ describe('compress image page', () => {
         screen.getByRole('button', { name: copy.home.compress.download }),
       ).toBeEnabled(),
     );
+    const callsAfterUpload = compressSpy.mock.calls.length;
 
     vi.useFakeTimers();
     fireEvent.click(
@@ -306,11 +309,12 @@ describe('compress image page', () => {
     expect(
       screen.getByRole('slider', { name: copy.home.compress.qualityLabel }),
     ).toHaveAttribute('aria-valuenow', '40');
-    expect(vi.getTimerCount()).toBeGreaterThan(0);
-    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+    expect(compressSpy.mock.calls.length).toBe(callsAfterUpload);
 
     await vi.advanceTimersByTimeAsync(999);
-    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+    expect(compressSpy.mock.calls.length).toBe(callsAfterUpload);
 
     fireEvent.click(
       screen.getByRole('button', { name: copy.home.compress.highQuality }),
@@ -318,15 +322,66 @@ describe('compress image page', () => {
     expect(
       screen.getByRole('slider', { name: copy.home.compress.qualityLabel }),
     ).toHaveAttribute('aria-valuenow', '95');
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
 
     await vi.advanceTimersByTimeAsync(999);
-    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+    expect(compressSpy.mock.calls.length).toBe(callsAfterUpload);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1);
     });
-    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+    expect(compressSpy).toHaveBeenCalled();
+    expect(compressSpy.mock.calls.at(-1)?.[0].quality).toBe(95);
     vi.useRealTimers();
+  });
+
+  it('restores the current result when quality returns before the debounce ends', async () => {
+    const compressSpy = vi.spyOn(compressImageTask, 'compressImageInWorker');
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+    await screen.findByTestId('after-preview-card');
+    const callsAfterUpload = compressSpy.mock.calls.length;
+
+    vi.useFakeTimers();
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.compress.lighter }),
+    );
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.compress.balanced }),
+    );
+    expect(
+      screen.getByRole('slider', { name: copy.home.compress.qualityLabel }),
+    ).toHaveAttribute('aria-valuenow', '80');
+    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+    expect(screen.getByTestId('after-preview-card')).toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(compressSpy.mock.calls.length).toBe(callsAfterUpload);
+    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('does not keep the skeleton when the active quality preset is clicked again', async () => {
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+    await screen.findByTestId('after-preview-card');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.compress.balanced }),
+    );
+
+    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+    expect(screen.getByTestId('after-preview-card')).toBeInTheDocument();
   });
 
   it('replaces the whole Depois box with a skeleton of the same height', async () => {
@@ -341,12 +396,7 @@ describe('compress image page', () => {
     fireEvent.click(
       screen.getByRole('button', { name: copy.home.compress.lighter }),
     );
-    await waitFor(
-      () => {
-        expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
-      },
-      { timeout: 3000 },
-    );
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
 
     const skeleton = screen.getByTestId('preview-skeleton');
     expect(skeleton).toHaveAttribute('data-testid', 'preview-skeleton');
