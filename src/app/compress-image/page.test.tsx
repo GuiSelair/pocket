@@ -273,7 +273,7 @@ describe('compress image page', () => {
 
     await waitFor(() => expect(click).toHaveBeenCalled());
     const link = click.mock.instances[0] as HTMLAnchorElement;
-    expect(link.download).toMatch(/^foto-comprimida-[a-z0-9]{5}\.jpg$/);
+    expect(link.download).toMatch(/^foto-compress-[0-9a-f]+\.jpg$/);
 
     await waitFor(async () => {
       const session = await loadImageSession();
@@ -288,11 +288,9 @@ describe('compress image page', () => {
 
     renderCompressPage();
 
-    expect(
-      await screen.findByText(
-        copy.home.compress.fileNameLabel.replace('{name}', 'capa.webp'),
-      ),
-    ).toBeInTheDocument();
+    const restoredName = await screen.findByText('capa.webp');
+    expect(restoredName.tagName).toBe('STRONG');
+    expect(screen.getByTestId('file-name-row')).toContainElement(restoredName);
     expect(
       screen.getByRole('button', { name: copy.home.compress.replaceImage }),
     ).toBeInTheDocument();
@@ -304,9 +302,13 @@ describe('compress image page', () => {
     await chooseImage(
       createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
     );
-    await screen.findByText(
-      copy.home.compress.fileNameLabel.replace('{name}', 'foto.jpg'),
-    );
+    const fileName = await screen.findByText('foto.jpg');
+    expect(fileName.tagName).toBe('STRONG');
+    expect(
+      screen.getByRole('button', { name: copy.home.compress.replaceImage })
+        .parentElement,
+    ).toBe(screen.getByTestId('file-name-row'));
+    expect(screen.getByTestId('file-name-row')).toContainElement(fileName);
 
     const download = screen.getByRole('button', {
       name: copy.home.compress.download,
@@ -323,11 +325,7 @@ describe('compress image page', () => {
     expect(
       screen.getByRole('button', { name: copy.home.compress.chooseImage }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByText(
-        copy.home.compress.fileNameLabel.replace('{name}', 'foto.jpg'),
-      ),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('foto.jpg')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('slider', { name: copy.home.compress.qualityLabel }),
     ).not.toBeInTheDocument();

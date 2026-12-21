@@ -8,9 +8,9 @@ describe('buildCompressedDownloadName', () => {
     const png = buildCompressedDownloadName('logo.png', 'image/png');
     const webp = buildCompressedDownloadName('capa.webp', 'image/webp');
 
-    expect(jpeg).toMatch(/^foto-comprimida-[a-z0-9]{5}\.jpg$/);
-    expect(png).toMatch(/^logo-comprimida-[a-z0-9]{5}\.png$/);
-    expect(webp).toMatch(/^capa-comprimida-[a-z0-9]{5}\.webp$/);
+    expect(jpeg).toMatch(/^foto-compress-[0-9a-f]+\.jpg$/);
+    expect(png).toMatch(/^logo-compress-[0-9a-f]+\.png$/);
+    expect(webp).toMatch(/^capa-compress-[0-9a-f]+\.webp$/);
     expect(jpeg).not.toBe(
       buildCompressedDownloadName('foto.jpg', 'image/jpeg'),
     );

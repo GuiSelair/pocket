@@ -1,4 +1,4 @@
-const SUFFIX_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const SUFFIX_ALPHABET = '0123456789abcdef';
 
 const EXTENSION_BY_TYPE: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -6,7 +6,7 @@ const EXTENSION_BY_TYPE: Record<string, string> = {
   'image/webp': 'webp',
 };
 
-function randomSuffix(length = 5) {
+function randomSuffix(length = 6) {
   let suffix = '';
   for (let index = 0; index < length; index += 1) {
     const position = Math.floor(Math.random() * SUFFIX_ALPHABET.length);
@@ -21,7 +21,7 @@ function baseName(fileName: string) {
 
 export function buildCompressedDownloadName(fileName: string, type: string) {
   const extension = EXTENSION_BY_TYPE[type] ?? 'jpg';
-  return `${baseName(fileName)}-comprimida-${randomSuffix()}.${extension}`;
+  return `${baseName(fileName)}-compress-${randomSuffix()}.${extension}`;
 }
 
 export function downloadBlob(blob: Blob, fileName: string) {

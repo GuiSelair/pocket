@@ -137,7 +137,13 @@ export function CompressImageScreen() {
           {copy.description}
         </Text>
 
-        <HStack mt="6" gap="3" wrap="wrap">
+        <HStack
+          data-testid="file-name-row"
+          mt="6"
+          gap="3"
+          wrap="wrap"
+          align="center"
+        >
           <input
             ref={fileInputRef}
             type="file"
@@ -161,17 +167,24 @@ export function CompressImageScreen() {
           >
             {screen.hasImage ? copy.replaceImage : copy.chooseImage}
           </Button>
+          {screen.fileName ? (
+            <Text
+              color="brand.cream"
+              minW="0"
+              maxW="100%"
+              overflowWrap="anywhere"
+            >
+              {copy.fileNameLabel.replace('{name}', '')}
+              <Text as="strong" fontWeight="bold">
+                {screen.fileName}
+              </Text>
+            </Text>
+          ) : null}
         </HStack>
 
         {screen.error ? (
           <Text mt="4" color="fg.error" role="alert">
             {screen.error}
-          </Text>
-        ) : null}
-
-        {screen.fileName ? (
-          <Text mt="4" color="brand.cream">
-            {copy.fileNameLabel.replace('{name}', screen.fileName)}
           </Text>
         ) : null}
 
