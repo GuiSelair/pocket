@@ -64,7 +64,6 @@ export interface Messages {
     };
   };
   internalFooter: {
-    summary: string;
     github: string;
     githubLabel: string;
   };

@@ -82,8 +82,6 @@ export const ptBR: Messages = {
     },
   },
   internalFooter: {
-    summary:
-      'Pocket ajuda você a editar imagens, PDFs, áudios e arquivos em poucos passos.',
     github: 'GitHub',
     githubLabel: 'Pocket no GitHub (abre em uma nova aba)',
   },

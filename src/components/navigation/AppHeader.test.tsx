@@ -49,6 +49,11 @@ describe('internal header', () => {
     expect(
       screen.getByRole('link', { name: copy.internalFooter.githubLabel }),
     ).toHaveAttribute('href', 'https://github.com/GuiSelair/pocket');
+    expect(
+      screen.queryByText(
+        'Pocket ajuda você a editar imagens, PDFs, áudios e arquivos em poucos passos.',
+      ),
+    ).not.toBeInTheDocument();
   });
 
   it('lists home and every active tool in the header navigation', () => {

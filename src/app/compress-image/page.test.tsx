@@ -178,11 +178,13 @@ describe('compress image page', () => {
       createTestImageFile('jpeg', { name: 'foto.jpg', size: originalSize }),
     );
 
-    expect(
-      await screen.findByText(
-        `1% menor (-${formatFileSize(originalSize - resultSize)})`,
-      ),
-    ).toBeInTheDocument();
+    const badge = await screen.findByTestId('compression-badge');
+    expect(badge).toHaveTextContent(
+      `1% menor (-${formatFileSize(originalSize - resultSize)})`,
+    );
+    expect(screen.getByTestId('after-preview-card')).toContainElement(badge);
+    expect(screen.getByTestId('after-image-frame')).toContainElement(badge);
+    expect(badge).toHaveStyle({ position: 'absolute' });
     expect(screen.getAllByText('2,3 MB')).toHaveLength(2);
   });
 
@@ -451,8 +453,42 @@ describe('compress image page', () => {
     expect(
       screen.getByRole('button', { name: copy.home.compress.download }),
     ).toBeInTheDocument();
-    expect(
-      Math.max(skeleton.getBoundingClientRect().height, 352),
-    ).toBeGreaterThanOrEqual(Math.max(loadedHeight, 352));
+    expect(skeleton.getBoundingClientRect().height).toBe(loadedHeight);
+    expect(screen.getByTestId('before-preview-card').style.height).toBe(
+      skeleton.style.height,
+    );
+  });
+
+  it('keeps preview frames at a fixed size so large images stay contained', async () => {
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+
+    const beforeFrame = await screen.findByTestId('before-image-frame');
+    const afterFrame = await screen.findByTestId('after-image-frame');
+    const beforeImage = screen.getByAltText(copy.home.compress.previewAlt);
+    const afterImage = screen.getByAltText(copy.home.compress.resultAlt);
+
+    expect(beforeFrame).toHaveStyle({
+      overflow: 'hidden',
+      position: 'relative',
+    });
+    expect(afterFrame).toHaveStyle({
+      overflow: 'hidden',
+      position: 'relative',
+    });
+    expect(beforeFrame.style.height).toBe(afterFrame.style.height);
+    expect(beforeImage).toHaveStyle({
+      maxWidth: '100%',
+      maxHeight: '260px',
+      objectFit: 'contain',
+    });
+    expect(afterImage).toHaveStyle({
+      maxWidth: '100%',
+      maxHeight: '260px',
+      objectFit: 'contain',
+    });
   });
 });

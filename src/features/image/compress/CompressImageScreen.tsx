@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
   Alert,
   Box,
@@ -22,6 +22,91 @@ import {
 import { plumSurfaceCss } from '@/theme/surfaces';
 
 import { useCompressImageScreen } from './useCompressImageScreen';
+
+const PREVIEW_CARD_HEIGHT = '360px';
+const PREVIEW_FRAME_HEIGHT = '260px';
+
+function PreviewCard({
+  testId,
+  title,
+  children,
+}: {
+  testId: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <Box
+      data-testid={testId}
+      bg="plum.900"
+      borderWidth="1px"
+      borderColor="plum.500"
+      borderRadius="md"
+      p="4"
+      h={PREVIEW_CARD_HEIGHT}
+      display="flex"
+      flexDirection="column"
+    >
+      <Text
+        color="cobalt.300"
+        fontFamily="mono"
+        fontSize="xs"
+        fontWeight="700"
+        letterSpacing="0.08em"
+        textTransform="uppercase"
+      >
+        {title}
+      </Text>
+      {children}
+    </Box>
+  );
+}
+
+function PreviewFrame({
+  testId,
+  src,
+  alt,
+  badge,
+}: {
+  testId: string;
+  src: string | null;
+  alt: string;
+  badge?: ReactNode;
+}) {
+  return (
+    <Box
+      data-testid={testId}
+      mt="3"
+      h={PREVIEW_FRAME_HEIGHT}
+      w="100%"
+      position="relative"
+      overflow="hidden"
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
+      flexShrink={0}
+    >
+      {src ? (
+        <Box position="relative" maxW="100%" maxH="100%" lineHeight="0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt={alt}
+            style={{
+              display: 'block',
+              maxWidth: '100%',
+              maxHeight: PREVIEW_FRAME_HEIGHT,
+              width: 'auto',
+              height: 'auto',
+              objectFit: 'contain',
+            }}
+          />
+          {badge}
+        </Box>
+      ) : null}
+    </Box>
+  );
+}
 
 export function CompressImageScreen() {
   const screen = useCompressImageScreen();
@@ -151,106 +236,65 @@ export function CompressImageScreen() {
               gap="4"
               alignItems="stretch"
             >
-              <Box
-                data-testid="before-preview-card"
-                bg="plum.900"
-                borderWidth="1px"
-                borderColor="plum.500"
-                borderRadius="md"
-                p="4"
-                minH="22rem"
-                h="100%"
-              >
-                <Text
-                  color="cobalt.300"
-                  fontFamily="mono"
-                  fontSize="xs"
-                  fontWeight="700"
-                  letterSpacing="0.08em"
-                  textTransform="uppercase"
-                >
-                  {copy.before}
-                </Text>
-                {screen.originalPreviewUrl ? (
-                  <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={screen.originalPreviewUrl}
-                      alt={copy.previewAlt}
-                      style={{
-                        marginTop: '0.75rem',
-                        maxHeight: '16rem',
-                        objectFit: 'contain',
-                        maxWidth: '100%',
-                      }}
-                    />
-                  </>
-                ) : null}
+              <PreviewCard testId="before-preview-card" title={copy.before}>
+                <PreviewFrame
+                  testId="before-image-frame"
+                  src={screen.originalPreviewUrl}
+                  alt={copy.previewAlt}
+                />
                 {screen.originalSizeLabel ? (
                   <Text mt="3" color="plum.200">
                     {screen.originalSizeLabel}
                   </Text>
                 ) : null}
-              </Box>
+              </PreviewCard>
               {screen.isProcessing ? (
                 <Skeleton
                   data-testid="preview-skeleton"
-                  minH="22rem"
-                  h="100%"
+                  h={PREVIEW_CARD_HEIGHT}
                   borderRadius="md"
                 />
               ) : (
-                <Box
-                  data-testid="after-preview-card"
-                  bg="plum.900"
-                  borderWidth="1px"
-                  borderColor="plum.500"
-                  borderRadius="md"
-                  p="4"
-                  minH="22rem"
-                  h="100%"
-                >
-                  <Text
-                    color="cobalt.300"
-                    fontFamily="mono"
-                    fontSize="xs"
-                    fontWeight="700"
-                    letterSpacing="0.08em"
-                    textTransform="uppercase"
-                  >
-                    {copy.after}
-                  </Text>
-                  {screen.resultPreviewUrl ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={screen.resultPreviewUrl}
-                        alt={copy.resultAlt}
-                        style={{
-                          marginTop: '0.75rem',
-                          maxHeight: '16rem',
-                          objectFit: 'contain',
-                          maxWidth: '100%',
-                        }}
-                      />
-                    </>
-                  ) : null}
+                <PreviewCard testId="after-preview-card" title={copy.after}>
+                  <PreviewFrame
+                    testId="after-image-frame"
+                    src={screen.resultPreviewUrl}
+                    alt={copy.resultAlt}
+                    badge={
+                      screen.reductionLabel ? (
+                        <Text
+                          data-testid="compression-badge"
+                          position="absolute"
+                          top="2"
+                          right="2"
+                          px="2"
+                          py="1"
+                          borderRadius="md"
+                          borderWidth="1px"
+                          borderColor="plum.400"
+                          bg="blackAlpha.800"
+                          fontSize="xs"
+                          fontWeight="700"
+                          lineHeight="short"
+                          color={
+                            screen.showLargerWarning
+                              ? 'orange.200'
+                              : screen.reductionLabel === copy.sameSize
+                                ? 'brand.cream'
+                                : 'green.200'
+                          }
+                        >
+                          {screen.reductionLabel}
+                        </Text>
+                      ) : null
+                    }
+                  />
                   {screen.resultSizeLabel ? (
                     <Text mt="3" color="plum.200">
                       {screen.resultSizeLabel}
                     </Text>
                   ) : null}
-                  {screen.reductionLabel ? (
-                    <Text
-                      mt="1"
-                      color={
-                        screen.showLargerWarning ? 'fg.warning' : 'fg.success'
-                      }
-                    >
-                      {screen.reductionLabel}
-                    </Text>
-                  ) : null}
-                </Box>
+                </PreviewCard>
               )}
             </Grid>
 
