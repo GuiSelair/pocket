@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AppFrame } from '@/components/layout/AppFrame';
 import { surfaceFromPath } from '@/components/layout/surfaceFromPath';
@@ -7,6 +7,14 @@ import { getMessages } from '@/i18n';
 import { catalogTools, getReadyCatalogTools } from '@/tools/registry';
 
 const copy = getMessages();
+
+vi.mock('next/navigation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('next/navigation')>();
+  return {
+    ...actual,
+    usePathname: () => '/compress-image',
+  };
+});
 
 function renderInternalHeader() {
   return render(
@@ -31,9 +39,10 @@ describe('internal header', () => {
     expect(header).toContainElement(homeLink);
     expect(homeLink).toHaveAttribute('href', '/');
     expect(homeLink).toHaveTextContent(copy.header.brandName);
-    expect(homeLink.querySelector('img')).toHaveAttribute(
-      'src',
-      '/brand/pocket-hero-compact.png',
+    const logo = homeLink.querySelector('img');
+    expect(logo).toHaveAttribute('src', '/brand/pocket-hero-compact.png');
+    expect(Number.parseInt(logo?.style.width ?? '0', 10)).toBeLessThanOrEqual(
+      32,
     );
     expect(copy.header.brandName).toBe('pocket');
     expect(screen.getByText('conteúdo interno')).toBeInTheDocument();
@@ -62,6 +71,12 @@ describe('internal header', () => {
       });
       expect(toolLink).toHaveAttribute('href', tool.href);
     }
+    expect(
+      within(nav as HTMLElement).queryByRole('link', {
+        name: 'Juntar & Dividir PDF',
+        hidden: true,
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it('opens the mobile menu with home and active tools', () => {

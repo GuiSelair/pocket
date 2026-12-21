@@ -52,11 +52,12 @@ export const ptBR: Messages = {
     },
     compress: {
       title: 'Comprimir imagem',
-      description:
-        'Escolha uma foto e deixe o arquivo mais leve, sem mudar o formato.',
+      description: 'JPG, PNG ou WebP, até 25 MB',
       chooseImage: 'Escolher imagem',
       replaceImage: 'Trocar imagem',
-      formatsHint: 'JPG, PNG ou WebP, até 25 MB. Uma imagem por vez.',
+      clearImage: 'Limpar imagem',
+      fileNameLabel: 'Nome do arquivo: {name}',
+      formatsHint: 'JPG, PNG ou WebP, até 25 MB',
       unsupportedFile:
         'Esse arquivo não é uma imagem JPG, PNG ou WebP. Escolha outro arquivo.',
       fileTooLarge: 'Essa imagem passa de 25 MB. Escolha um arquivo menor.',
@@ -72,8 +73,6 @@ export const ptBR: Messages = {
         'O resultado ficou maior que a original. Você pode manter a imagem original ou testar Converter imagem.',
       revert: 'Voltar para a imagem original',
       download: 'Download',
-      processing: 'Preparando sua imagem...',
-      savedLocally: 'Sua imagem fica neste aparelho por 1 dia.',
       previewAlt: 'Prévia da imagem original',
       resultAlt: 'Prévia da imagem comprimida',
     },

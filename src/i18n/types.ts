@@ -39,6 +39,8 @@ export interface Messages {
       description: string;
       chooseImage: string;
       replaceImage: string;
+      clearImage: string;
+      fileNameLabel: string;
       formatsHint: string;
       unsupportedFile: string;
       fileTooLarge: string;
@@ -53,8 +55,6 @@ export interface Messages {
       largerResult: string;
       revert: string;
       download: string;
-      processing: string;
-      savedLocally: string;
       previewAlt: string;
       resultAlt: string;
     };

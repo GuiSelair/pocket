@@ -57,3 +57,16 @@ export function getReadyCatalogTools<Tool extends { status: CatalogStatus }>(
 ): Tool[] {
   return tools.filter((tool) => tool.status === 'ready');
 }
+
+export function getHeaderCatalogTools<
+  Tool extends {
+    status: CatalogStatus;
+    category: CatalogCategory;
+    href: string;
+  },
+>(tools: readonly Tool[], pathname: string): Tool[] {
+  const readyTools = getReadyCatalogTools(tools);
+  const currentTool = readyTools.find((tool) => tool.href === pathname);
+  if (!currentTool) return readyTools;
+  return readyTools.filter((tool) => tool.category === currentTool.category);
+}

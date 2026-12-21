@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Container,
@@ -9,6 +10,7 @@ import {
   Grid,
   Heading,
   HStack,
+  Skeleton,
   Slider,
   Text,
 } from '@chakra-ui/react';
@@ -49,14 +51,8 @@ export function CompressImageScreen() {
         <Text mt="3" color="plum.200" maxW="36rem">
           {copy.description}
         </Text>
-        <Text mt="2" color="plum.300" fontSize="sm">
-          {copy.formatsHint}
-        </Text>
-        <Text mt="1" color="plum.300" fontSize="sm">
-          {copy.savedLocally}
-        </Text>
 
-        <Box mt="6">
+        <HStack mt="6" gap="3" wrap="wrap">
           <input
             ref={fileInputRef}
             type="file"
@@ -80,7 +76,18 @@ export function CompressImageScreen() {
           >
             {screen.hasImage ? copy.replaceImage : copy.chooseImage}
           </Button>
-        </Box>
+          {screen.hasImage ? (
+            <Button
+              type="button"
+              {...outlineButtonProps}
+              h="11"
+              px="4"
+              onClick={screen.onClear}
+            >
+              {copy.clearImage}
+            </Button>
+          ) : null}
+        </HStack>
 
         {screen.error ? (
           <Text mt="4" color="fg.error" role="alert">
@@ -90,7 +97,7 @@ export function CompressImageScreen() {
 
         {screen.fileName ? (
           <Text mt="4" color="brand.cream">
-            {screen.fileName}
+            {copy.fileNameLabel.replace('{name}', screen.fileName)}
           </Text>
         ) : null}
 
@@ -148,12 +155,6 @@ export function CompressImageScreen() {
                 </Button>
               </HStack>
             </Box>
-
-            {screen.isProcessing ? (
-              <Text mt="6" color="plum.200" role="status">
-                {copy.processing}
-              </Text>
-            ) : null}
 
             <Grid
               mt="6"
@@ -215,38 +216,55 @@ export function CompressImageScreen() {
                 >
                   {copy.after}
                 </Text>
-                {screen.resultPreviewUrl ? (
+                {screen.isProcessing ? (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={screen.resultPreviewUrl}
-                      alt={copy.resultAlt}
-                      style={{
-                        marginTop: '0.75rem',
-                        maxHeight: '16rem',
-                        objectFit: 'contain',
-                        maxWidth: '100%',
-                      }}
+                    <Skeleton
+                      data-testid="preview-skeleton"
+                      mt="3"
+                      h="16rem"
+                      w="100%"
                     />
+                    <Skeleton mt="3" h="5" w="24" />
                   </>
-                ) : null}
-                {screen.resultSizeLabel ? (
-                  <Text mt="3" color="plum.200">
-                    {screen.resultSizeLabel}
-                  </Text>
-                ) : null}
-                {screen.reductionLabel ? (
-                  <Text mt="1" color="fg.success">
-                    {screen.reductionLabel}
-                  </Text>
-                ) : null}
+                ) : (
+                  <>
+                    {screen.resultPreviewUrl ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={screen.resultPreviewUrl}
+                          alt={copy.resultAlt}
+                          style={{
+                            marginTop: '0.75rem',
+                            maxHeight: '16rem',
+                            objectFit: 'contain',
+                            maxWidth: '100%',
+                          }}
+                        />
+                      </>
+                    ) : null}
+                    {screen.resultSizeLabel ? (
+                      <Text mt="3" color="plum.200">
+                        {screen.resultSizeLabel}
+                      </Text>
+                    ) : null}
+                    {screen.reductionLabel ? (
+                      <Text mt="1" color="fg.success">
+                        {screen.reductionLabel}
+                      </Text>
+                    ) : null}
+                  </>
+                )}
               </Box>
             </Grid>
 
-            {screen.showLargerWarning ? (
-              <Text mt="4" color="fg.warning" role="status">
-                {copy.largerResult}
-              </Text>
+            {screen.showLargerWarning && !screen.isProcessing ? (
+              <Alert.Root mt="4" status="warning" role="alert">
+                <Alert.Indicator />
+                <Alert.Content>
+                  <Alert.Title>{copy.largerResult}</Alert.Title>
+                </Alert.Content>
+              </Alert.Root>
             ) : null}
 
             <HStack mt="6" gap="3" wrap="wrap">

@@ -54,9 +54,13 @@ describe('compress image page', () => {
     expect(
       screen.getByText(copy.home.compress.description),
     ).toBeInTheDocument();
+    expect(copy.home.compress.description).toBe('JPG, PNG ou WebP, até 25 MB');
     expect(
-      screen.getByText(copy.home.compress.formatsHint),
-    ).toBeInTheDocument();
+      screen.queryByText('JPG, PNG ou WebP, até 25 MB. Uma imagem por vez.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Sua imagem fica neste aparelho por 1 dia.'),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(forbiddenTerms)).toBeNull();
   });
 
@@ -143,9 +147,8 @@ describe('compress image page', () => {
     await screen.findByLabelText(copy.home.compress.chooseImage);
     await chooseImage(createTestImageFile('png', { size: 12 }));
 
-    expect(
-      await screen.findByText(copy.home.compress.largerResult),
-    ).toBeInTheDocument();
+    const warning = await screen.findByRole('alert');
+    expect(warning).toHaveTextContent(copy.home.compress.largerResult);
   });
 
   it('discards an unaccepted attempt when a new quality is tried', async () => {
@@ -229,9 +232,66 @@ describe('compress image page', () => {
 
     renderCompressPage();
 
-    expect(await screen.findByText('capa.webp')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        copy.home.compress.fileNameLabel.replace('{name}', 'capa.webp'),
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: copy.home.compress.replaceImage }),
     ).toBeInTheDocument();
+  });
+
+  it('clears the loaded image and returns to the initial upload state', async () => {
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+    await screen.findByText(
+      copy.home.compress.fileNameLabel.replace('{name}', 'foto.jpg'),
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.compress.clearImage }),
+    );
+
+    await waitFor(async () => {
+      expect(await loadImageSession()).toBeNull();
+    });
+    expect(
+      screen.getByRole('button', { name: copy.home.compress.chooseImage }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        copy.home.compress.fileNameLabel.replace('{name}', 'foto.jpg'),
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('slider', { name: copy.home.compress.qualityLabel }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps preview space with skeletons instead of a processing message', async () => {
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+    await screen.findByText('2 KB');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.compress.lighter }),
+    );
+
+    expect(
+      screen.queryByText('Preparando sua imagem...'),
+    ).not.toBeInTheDocument();
+    expect(await screen.findAllByTestId('preview-skeleton')).not.toHaveLength(
+      0,
+    );
+    await waitFor(() => {
+      expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+    });
   });
 });

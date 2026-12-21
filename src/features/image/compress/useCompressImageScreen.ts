@@ -28,6 +28,7 @@ import {
 import { formatFileSize, reductionPercent } from '../lib/formatFileSize';
 import {
   acceptCurrentImage,
+  clearImageStore,
   loadImageSession,
   revertToOriginalImage,
   saveOriginalImage,
@@ -57,6 +58,7 @@ export interface CompressImageScreenModel {
   onHighQuality: () => void;
   onDownload: () => void;
   onRevert: () => void;
+  onClear: () => void;
 }
 
 function clampQuality(value: number) {
@@ -201,6 +203,17 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     await compressOriginal(session.original, quality);
   }, [compressOriginal, quality]);
 
+  const onClear = useCallback(async () => {
+    await clearImageStore();
+    setOriginal(null);
+    setCurrent(null);
+    setCanRevert(false);
+    setError(null);
+    setQuality(DEFAULT_IMAGE_QUALITY);
+    inputQuality.current = DEFAULT_IMAGE_QUALITY;
+    setTaskInput(null);
+  }, []);
+
   const originalSize = original?.size ?? 0;
   const resultSize = previewBlob?.size ?? 0;
   const percent =
@@ -232,5 +245,6 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     onHighQuality,
     onDownload,
     onRevert,
+    onClear,
   };
 }

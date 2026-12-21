@@ -6,6 +6,7 @@ import { filterCatalogTools } from './filterCatalog';
 import {
   catalogTools,
   getActiveCatalogCategories,
+  getHeaderCatalogTools,
   getReadyCatalogTools,
   shouldShowCategoryFilters,
 } from './registry';
@@ -33,6 +34,42 @@ describe('catalog registry', () => {
     expect(getReadyCatalogTools(catalogTools).map((tool) => tool.id)).toEqual([
       'compress-image',
     ]);
+  });
+
+  it('keeps header tools in the same category as the current screen', () => {
+    const tools = [
+      {
+        id: 'compress-image',
+        category: 'image',
+        status: 'ready',
+        href: '/compress-image',
+      },
+      {
+        id: 'convert-image',
+        category: 'image',
+        status: 'ready',
+        href: '/convert-image',
+      },
+      {
+        id: 'pdf-merge-split',
+        category: 'pdf',
+        status: 'ready',
+        href: '/merge-pdf',
+      },
+      {
+        id: 'audio-converter',
+        category: 'audio',
+        status: 'soon',
+        href: '/convert-audio',
+      },
+    ] as const;
+
+    expect(
+      getHeaderCatalogTools(tools, '/compress-image').map((tool) => tool.id),
+    ).toEqual(['compress-image', 'convert-image']);
+    expect(
+      getHeaderCatalogTools(tools, '/merge-pdf').map((tool) => tool.id),
+    ).toEqual(['pdf-merge-split']);
   });
 
   it('hides category filters while only one category is active', () => {

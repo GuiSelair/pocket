@@ -20,8 +20,8 @@ export function BrandLogo() {
     >
       <NextLink href="/">
         <HStack gap="3" align="center">
-          <Box w="11" flexShrink={0}>
-            <PocketMark size={44} />
+          <Box w="8" flexShrink={0}>
+            <PocketMark size={32} />
           </Box>
           <Text
             as="span"

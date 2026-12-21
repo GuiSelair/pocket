@@ -4,7 +4,7 @@ interface PocketMarkProps {
   size?: number;
 }
 
-export function PocketMark({ size = 44 }: PocketMarkProps) {
+export function PocketMark({ size = 32 }: PocketMarkProps) {
   return (
     <Image
       src="/brand/pocket-hero-compact.png"

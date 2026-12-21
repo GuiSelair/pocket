@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 
 import { outlineButtonProps } from '@/components/ui/buttonStyles';
 import { getMessages } from '@/i18n';
-import { catalogTools, getReadyCatalogTools } from '@/tools/registry';
+import { catalogTools, getHeaderCatalogTools } from '@/tools/registry';
 
 import { BrandLogo } from './BrandLogo';
 
@@ -56,7 +56,7 @@ export function AppHeader() {
   const copy = getMessages();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const tools = getReadyCatalogTools(catalogTools);
+  const tools = getHeaderCatalogTools(catalogTools, pathname ?? '');
   const items: NavItem[] = [
     { href: '/' as Route, label: copy.header.home },
     ...tools.map((tool) => ({
