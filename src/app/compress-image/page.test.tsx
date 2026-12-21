@@ -224,6 +224,24 @@ describe('compress image page', () => {
     });
   });
 
+  it('compresses the last accepted image instead of the original', async () => {
+    const original = createTestImageFile('jpeg', {
+      name: 'foto.jpg',
+      size: 2000,
+    });
+    const accepted = createTestImageFile('jpeg', {
+      name: 'foto.jpg',
+      size: 800,
+    });
+    await saveOriginalImage(original);
+    await acceptCurrentImage(accepted);
+
+    renderCompressPage();
+
+    expect(await screen.findByText('800 B')).toBeInTheDocument();
+    expect(screen.queryByText('2 KB')).not.toBeInTheDocument();
+  });
+
   it('does not offer going back to the original after an accepted change', async () => {
     const original = createTestImageFile('jpeg', {
       name: 'foto.jpg',
@@ -272,6 +290,20 @@ describe('compress image page', () => {
       const session = await loadImageSession();
       expect(session?.current.size).not.toBe(2000);
     });
+  });
+
+  it('offers shortcuts to the other active image tools', async () => {
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+
+    expect(
+      await screen.findByRole('link', {
+        name: copy.home.catalog.tools['edit-image'].title,
+      }),
+    ).toHaveAttribute('href', '/edit-image');
   });
 
   it('restores the saved image after the page is opened again', async () => {

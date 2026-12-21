@@ -115,12 +115,12 @@ export function useCompressImageScreen(): CompressImageScreenModel {
 
     loadImageSession().then(async (session) => {
       if (cancelled || !session) return;
-      setOriginal(session.original);
-      const bytes = await session.original.blob.arrayBuffer();
+      setOriginal(session.current);
+      const bytes = await session.current.blob.arrayBuffer();
       if (cancelled) return;
       setTaskInput({
         bytes,
-        type: session.original.type,
+        type: session.current.type,
         quality: inputQuality.current,
       });
     });

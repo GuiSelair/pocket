@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCompressedDownloadName } from './downloadFileName';
+import {
+  buildCompressedDownloadName,
+  buildEditedDownloadName,
+} from './downloadFileName';
 
 describe('buildCompressedDownloadName', () => {
   it('adds a random suffix and keeps the original extension', () => {
@@ -14,5 +17,17 @@ describe('buildCompressedDownloadName', () => {
     expect(jpeg).not.toBe(
       buildCompressedDownloadName('foto.jpg', 'image/jpeg'),
     );
+  });
+});
+
+describe('buildEditedDownloadName', () => {
+  it('adds an edit suffix and keeps the original extension', () => {
+    const jpeg = buildEditedDownloadName('foto.jpg', 'image/jpeg');
+    const png = buildEditedDownloadName('logo.png', 'image/png');
+    const webp = buildEditedDownloadName('capa.webp', 'image/webp');
+
+    expect(jpeg).toMatch(/^foto-edit-[0-9a-f]+\.jpg$/);
+    expect(png).toMatch(/^logo-edit-[0-9a-f]+\.png$/);
+    expect(webp).toMatch(/^capa-edit-[0-9a-f]+\.webp$/);
   });
 });

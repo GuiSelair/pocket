@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/buttonStyles';
 import { plumSurfaceCss } from '@/theme/surfaces';
 
+import { ImageToolLinks } from '../session/ImageToolLinks';
 import { useCompressImageScreen } from './useCompressImageScreen';
 
 const PREVIEW_CARD_HEIGHT = '360px';
@@ -337,6 +338,7 @@ export function CompressImageScreen() {
                 {copy.clearImage}
               </Button>
             </HStack>
+            <ImageToolLinks currentHref="/compress-image" />
           </>
         ) : null}
       </Container>

@@ -28,6 +28,7 @@ describe('i18n', () => {
     expect(copy.home.catalog.tools['compress-image'].title).toBe(
       'Comprimir imagem',
     );
+    expect(copy.home.catalog.tools['edit-image'].title).toBe('Editar imagem');
     expect(copy.header.homeLabel).toBe('pocket, página inicial');
     expect(copy.header.brandName).toBe('pocket');
   });

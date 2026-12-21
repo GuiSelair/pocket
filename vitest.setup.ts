@@ -21,6 +21,9 @@ class TestOffscreenCanvas {
   getContext() {
     return {
       drawImage() {},
+      translate() {},
+      rotate() {},
+      scale() {},
     };
   }
 
