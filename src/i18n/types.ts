@@ -8,6 +8,12 @@ export interface Messages {
   skipToContent: string;
   header: {
     homeLabel: string;
+    brandName: string;
+    navLabel: string;
+    mobileNavLabel: string;
+    home: string;
+    openMenu: string;
+    closeMenu: string;
   };
   home: {
     hero: {

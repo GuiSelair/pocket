@@ -6,6 +6,7 @@ import { filterCatalogTools } from './filterCatalog';
 import {
   catalogTools,
   getActiveCatalogCategories,
+  getReadyCatalogTools,
   shouldShowCategoryFilters,
 } from './registry';
 
@@ -26,6 +27,12 @@ describe('catalog registry', () => {
     expect(catalogTools.map((tool) => tool.id)).toEqual(['compress-image']);
     expect(catalogTools[0]?.href).toBe('/compress-image');
     expect(catalogTools.every((tool) => tool.status === 'ready')).toBe(true);
+  });
+
+  it('exposes ready tools for shared navigation', () => {
+    expect(getReadyCatalogTools(catalogTools).map((tool) => tool.id)).toEqual([
+      'compress-image',
+    ]);
   });
 
   it('hides category filters while only one category is active', () => {

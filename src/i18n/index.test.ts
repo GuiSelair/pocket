@@ -28,7 +28,8 @@ describe('i18n', () => {
     expect(copy.home.catalog.tools['compress-image'].title).toBe(
       'Comprimir imagem',
     );
-    expect(copy.header.homeLabel).toBe('Pocket, página inicial');
+    expect(copy.header.homeLabel).toBe('pocket, página inicial');
+    expect(copy.header.brandName).toBe('pocket');
   });
 
   it('covers every catalog tool in the pt-BR dictionary', () => {

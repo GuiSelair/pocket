@@ -8,7 +8,13 @@ export const ptBR: Messages = {
   },
   skipToContent: 'Pular para o conteúdo',
   header: {
-    homeLabel: 'Pocket, página inicial',
+    homeLabel: 'pocket, página inicial',
+    brandName: 'pocket',
+    navLabel: 'Ferramentas',
+    mobileNavLabel: 'Menu de ferramentas',
+    home: 'Início',
+    openMenu: 'Abrir menu',
+    closeMenu: 'Fechar menu',
   },
   home: {
     hero: {

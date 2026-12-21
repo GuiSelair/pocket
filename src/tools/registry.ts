@@ -51,3 +51,9 @@ export function shouldShowCategoryFilters(
 ): boolean {
   return getActiveCatalogCategories(tools).length > 1;
 }
+
+export function getReadyCatalogTools<Tool extends { status: CatalogStatus }>(
+  tools: readonly Tool[],
+): Tool[] {
+  return tools.filter((tool) => tool.status === 'ready');
+}
