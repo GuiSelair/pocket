@@ -37,37 +37,39 @@ export const ptBR: Messages = {
         archive: 'ARQUIVOS',
       },
       tools: {
-        'image-optimizer': {
-          title: 'Otimizador de Imagens',
+        'compress-image': {
+          title: 'Comprimir imagem',
           description:
-            'Reduza o tamanho e converta PNG, JPG e WebP em segundos, mantendo a qualidade.',
-        },
-        'pdf-merge-split': {
-          title: 'Juntar & Dividir PDF',
-          description:
-            'Reorganize, separe ou una páginas dos seus PDFs de forma simples e rápida.',
-        },
-        'audio-converter': {
-          title: 'Conversor de Áudio',
-          description:
-            'Corte e converta faixas de áudio para o formato que você precisa direto por aqui.',
-        },
-        'file-processor': {
-          title: 'Processador de Arquivos',
-          description:
-            'Filtre, limpe e converta arquivos grandes sem precisar abrir programas pesados.',
-        },
-        'gif-frames': {
-          title: 'Extrator de Frames & GIF',
-          description:
-            'Transforme trechos de vídeo em GIFs ou salve quadros em alta qualidade.',
-        },
-        'local-archiver': {
-          title: 'Compactador de Arquivos',
-          description:
-            'Crie e extraia arquivos ZIP pesados rapidinho, sem precisar subir nada na nuvem.',
+            'Deixe fotos JPG, PNG e WebP mais leves para enviar e guardar, no mesmo formato.',
         },
       },
+    },
+    compress: {
+      title: 'Comprimir imagem',
+      description:
+        'Escolha uma foto e deixe o arquivo mais leve, sem mudar o formato.',
+      chooseImage: 'Escolher imagem',
+      replaceImage: 'Trocar imagem',
+      formatsHint: 'JPG, PNG ou WebP, até 25 MB. Uma imagem por vez.',
+      unsupportedFile:
+        'Esse arquivo não é uma imagem JPG, PNG ou WebP. Escolha outro arquivo.',
+      fileTooLarge: 'Essa imagem passa de 25 MB. Escolha um arquivo menor.',
+      qualityLabel: 'Qualidade',
+      qualityValue: '{value}%',
+      lighter: 'Mais leve',
+      balanced: 'Equilibrado',
+      highQuality: 'Alta qualidade',
+      before: 'Antes',
+      after: 'Depois',
+      reduction: '{percent}% menor',
+      largerResult:
+        'O resultado ficou maior que a original. Você pode manter a imagem original ou testar Converter imagem.',
+      revert: 'Voltar para a imagem original',
+      download: 'Download',
+      processing: 'Preparando sua imagem...',
+      savedLocally: 'Sua imagem fica neste aparelho por 1 dia.',
+      previewAlt: 'Prévia da imagem original',
+      resultAlt: 'Prévia da imagem comprimida',
     },
   },
   internalFooter: {

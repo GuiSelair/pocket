@@ -28,6 +28,30 @@ export interface Messages {
       categories: Record<CatalogCategory | 'all', string>;
       tools: Record<CatalogToolId, { title: string; description: string }>;
     };
+    compress: {
+      title: string;
+      description: string;
+      chooseImage: string;
+      replaceImage: string;
+      formatsHint: string;
+      unsupportedFile: string;
+      fileTooLarge: string;
+      qualityLabel: string;
+      qualityValue: string;
+      lighter: string;
+      balanced: string;
+      highQuality: string;
+      before: string;
+      after: string;
+      reduction: string;
+      largerResult: string;
+      revert: string;
+      download: string;
+      processing: string;
+      savedLocally: string;
+      previewAlt: string;
+      resultAlt: string;
+    };
   };
   internalFooter: {
     summary: string;

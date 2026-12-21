@@ -6,9 +6,9 @@ import {
   Grid,
   Heading,
   HStack,
-  Input,
   Text,
 } from '@chakra-ui/react';
+import NextLink from 'next/link';
 
 import { plumSurfaceCss } from '@/theme/surfaces';
 import {
@@ -81,10 +81,20 @@ function ToolCard({ tool, copy }: ToolCardProps) {
       borderWidth="1px"
       borderColor="plum.500"
       borderRadius="md"
-      p="4"
+      overflow="hidden"
       _hover={{ borderColor: 'cobalt.400' }}
     >
-      <Flex justify="space-between" align="flex-start" gap="3">
+      <NextLink
+        href={tool.href}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          padding: '1rem',
+          textDecoration: 'none',
+          color: 'inherit',
+        }}
+      >
         <Text
           color="cobalt.300"
           fontFamily="mono"
@@ -95,48 +105,32 @@ function ToolCard({ tool, copy }: ToolCardProps) {
         >
           {tag}
         </Text>
+        <Heading
+          as="h3"
+          mt="3"
+          color="brand.cream"
+          fontSize="xl"
+          fontWeight="700"
+          lineHeight="1.2"
+        >
+          {text.title}
+        </Heading>
+        <Text mt="2" color="plum.200" fontSize="sm" lineHeight="1.45">
+          {text.description}
+        </Text>
         <Text
-          px="2"
-          py="0.5"
-          borderWidth="1px"
-          borderColor="plum.500"
-          borderRadius="sm"
-          color="plum.200"
+          mt="auto"
+          pt="4"
+          color="cobalt.300"
           fontFamily="mono"
           fontSize="xs"
           fontWeight="700"
           letterSpacing="0.08em"
           textTransform="uppercase"
-          whiteSpace="nowrap"
         >
-          {copy.soon}
+          {copy.open}
         </Text>
-      </Flex>
-      <Heading
-        as="h3"
-        mt="3"
-        color="brand.cream"
-        fontSize="xl"
-        fontWeight="700"
-        lineHeight="1.2"
-      >
-        {text.title}
-      </Heading>
-      <Text mt="2" color="plum.200" fontSize="sm" lineHeight="1.45">
-        {text.description}
-      </Text>
-      <Text
-        mt="auto"
-        pt="4"
-        color="cobalt.300"
-        fontFamily="mono"
-        fontSize="xs"
-        fontWeight="700"
-        letterSpacing="0.08em"
-        textTransform="uppercase"
-      >
-        {copy.open}
-      </Text>
+      </NextLink>
     </Flex>
   );
 }
@@ -186,36 +180,13 @@ export function HomeCatalog({ home }: HomeCatalogProps) {
         >
           {copy.title}
         </Heading>
-        <Flex
-          role="search"
-          mt="6"
-          gap="3"
-          direction={{ base: 'column', xl: 'row' }}
-          align={{ xl: 'center' }}
-        >
-          <Input
-            type="search"
-            value={home.query}
-            onChange={home.onQueryChange}
-            aria-label={copy.searchLabel}
-            placeholder={copy.searchPlaceholder}
-            autoComplete="off"
-            flex="1"
-            minW="0"
-            h="11"
-            px="4"
-            bg="plum.900"
-            color="brand.cream"
-            borderColor="plum.500"
-            borderRadius="md"
-            _placeholder={{ color: 'plum.300' }}
-            _hover={{ borderColor: 'cobalt.400' }}
-          />
+        {home.showCategoryFilters ? (
           <HStack
             role="group"
             aria-label={copy.filtersLabel}
             gap="2"
             wrap="wrap"
+            mt="6"
           >
             {filters.map((category) => (
               <FilterChip
@@ -227,7 +198,7 @@ export function HomeCatalog({ home }: HomeCatalogProps) {
               />
             ))}
           </HStack>
-        </Flex>
+        ) : null}
         {home.tools.length === 0 ? (
           <Text mt="6" color="plum.200" role="status">
             {copy.empty}

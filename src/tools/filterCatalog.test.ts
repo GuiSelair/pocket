@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { getMessages } from '@/i18n';
 
 import { filterCatalogTools } from './filterCatalog';
-import { catalogTools } from './registry';
+import {
+  catalogTools,
+  getActiveCatalogCategories,
+  shouldShowCategoryFilters,
+} from './registry';
 
 const copy = getMessages();
 
@@ -18,32 +22,41 @@ function textFor(tool: (typeof catalogTools)[number]) {
 }
 
 describe('catalog registry', () => {
-  it('lists the six placeholder tools as soon', () => {
-    expect(catalogTools.map((tool) => tool.id)).toEqual([
-      'image-optimizer',
-      'pdf-merge-split',
-      'audio-converter',
-      'file-processor',
-      'gif-frames',
-      'local-archiver',
-    ]);
-    expect(catalogTools.every((tool) => tool.status === 'soon')).toBe(true);
+  it('lists only the active compress image tool', () => {
+    expect(catalogTools.map((tool) => tool.id)).toEqual(['compress-image']);
+    expect(catalogTools[0]?.href).toBe('/compress-image');
+    expect(catalogTools.every((tool) => tool.status === 'ready')).toBe(true);
+  });
+
+  it('hides category filters while only one category is active', () => {
+    expect(getActiveCatalogCategories(catalogTools)).toEqual(['image']);
+    expect(shouldShowCategoryFilters(catalogTools)).toBe(false);
+  });
+
+  it('shows category filters when more than one category is active', () => {
+    const tools = [
+      { id: 'compress-image', category: 'image' },
+      { id: 'pdf-merge-split', category: 'pdf' },
+    ] as const;
+
+    expect(getActiveCatalogCategories(tools)).toEqual(['image', 'pdf']);
+    expect(shouldShowCategoryFilters(tools)).toBe(true);
   });
 
   it('filters by category and accent-insensitive search', () => {
     expect(filterCatalogTools(catalogTools, '', 'all', textFor)).toHaveLength(
-      6,
+      1,
     );
     expect(
       filterCatalogTools(catalogTools, '', 'image', textFor).map(
         (tool) => tool.id,
       ),
-    ).toEqual(['image-optimizer']);
+    ).toEqual(['compress-image']);
     expect(
-      filterCatalogTools(catalogTools, 'audio', 'all', textFor).map(
+      filterCatalogTools(catalogTools, 'comprimir', 'all', textFor).map(
         (tool) => tool.id,
       ),
-    ).toEqual(['audio-converter']);
+    ).toEqual(['compress-image']);
     expect(filterCatalogTools(catalogTools, 'zzzz', 'all', textFor)).toEqual(
       [],
     );

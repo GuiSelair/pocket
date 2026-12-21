@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import HomePage from '@/app/page';
@@ -7,6 +7,8 @@ import { getMessages } from '@/i18n';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 const copy = getMessages();
+const forbiddenTerms =
+  /WASM|WebAssembly|Web Workers|main thread|backend|datasets/i;
 
 function renderHome() {
   return render(
@@ -95,79 +97,36 @@ describe('home page', () => {
     });
 
     expect(screen.queryByText('Pocketbox')).not.toBeInTheDocument();
-    expect(screen.queryByText(/WASM|WebAssembly|Web Workers/i)).toBeNull();
+    expect(screen.queryByText(forbiddenTerms)).toBeNull();
   });
 
-  it('filters the catalog by search and category', () => {
+  it('shows a clean catalog with only the compress image card', () => {
     renderHome();
 
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
       copy.home.catalog.title,
     );
-    expect(screen.getAllByRole('article')).toHaveLength(6);
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     expect(
-      screen.getByRole('heading', {
-        name: copy.home.catalog.tools['image-optimizer'].title,
-      }),
-    ).toBeInTheDocument();
-
-    fireEvent.change(
-      screen.getByRole('searchbox', { name: copy.home.catalog.searchLabel }),
-      {
-        target: { value: 'pdf' },
-      },
-    );
+      screen.queryByRole('group', { name: copy.home.catalog.filtersLabel }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(copy.home.catalog.soon)).not.toBeInTheDocument();
+    expect(screen.queryByText('Otimizador de Imagens')).not.toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(1);
-    expect(
-      screen.getByRole('heading', {
-        name: copy.home.catalog.tools['pdf-merge-split'].title,
-      }),
-    ).toBeInTheDocument();
 
-    fireEvent.change(
-      screen.getByRole('searchbox', { name: copy.home.catalog.searchLabel }),
-      {
-        target: { value: '' },
-      },
-    );
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.catalog.categories.audio }),
-    );
-    expect(screen.getAllByRole('article')).toHaveLength(1);
+    const compressCard = screen.getByRole('link', {
+      name: new RegExp(copy.home.catalog.tools['compress-image'].title, 'i'),
+    });
+    expect(compressCard).toHaveAttribute('href', '/compress-image');
     expect(
       screen.getByRole('heading', {
-        name: copy.home.catalog.tools['audio-converter'].title,
+        name: copy.home.catalog.tools['compress-image'].title,
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: copy.home.catalog.categories.audio }),
-    ).toHaveAttribute('aria-pressed', 'true');
-
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.catalog.categories.all }),
-    );
-    fireEvent.change(
-      screen.getByRole('searchbox', { name: copy.home.catalog.searchLabel }),
-      {
-        target: { value: 'audio' },
-      },
-    );
-    expect(
-      screen.getByRole('heading', {
-        name: copy.home.catalog.tools['audio-converter'].title,
-      }),
+      screen.getByText(copy.home.catalog.tools['compress-image'].description),
     ).toBeInTheDocument();
-
-    fireEvent.change(
-      screen.getByRole('searchbox', { name: copy.home.catalog.searchLabel }),
-      {
-        target: { value: 'zzzz' },
-      },
-    );
-    expect(screen.queryByRole('article')).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      copy.home.catalog.empty,
-    );
+    expect(screen.queryByText(forbiddenTerms)).toBeNull();
   });
 });
 
