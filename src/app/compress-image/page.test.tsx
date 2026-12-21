@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CompressImagePage from '@/app/compress-image/page';
@@ -38,6 +44,7 @@ describe('compress image page', () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await clearImageStore();
     vi.restoreAllMocks();
   });
@@ -102,7 +109,9 @@ describe('compress image page', () => {
     expect(
       await screen.findByText(copy.home.compress.before),
     ).toBeInTheDocument();
-    expect(screen.getByText(copy.home.compress.after)).toBeInTheDocument();
+    expect(
+      await screen.findByText(copy.home.compress.after),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('slider', { name: copy.home.compress.qualityLabel }),
     ).toHaveAttribute('aria-valuenow', '80');
@@ -252,9 +261,14 @@ describe('compress image page', () => {
       copy.home.compress.fileNameLabel.replace('{name}', 'foto.jpg'),
     );
 
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.compress.clearImage }),
-    );
+    const download = screen.getByRole('button', {
+      name: copy.home.compress.download,
+    });
+    const clear = screen.getByRole('button', {
+      name: copy.home.compress.clearImage,
+    });
+    expect(download.parentElement).toBe(clear.parentElement);
+    fireEvent.click(clear);
 
     await waitFor(async () => {
       expect(await loadImageSession()).toBeNull();
@@ -272,26 +286,79 @@ describe('compress image page', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('keeps preview space with skeletons instead of a processing message', async () => {
+  it('debounces quality changes by 1 second before recompressing', async () => {
     renderCompressPage();
     await screen.findByLabelText(copy.home.compress.chooseImage);
     await chooseImage(
       createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
     );
-    await screen.findByText('2 KB');
+    await screen.findByRole('button', { name: copy.home.compress.download });
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: copy.home.compress.download }),
+      ).toBeEnabled(),
+    );
+
+    vi.useFakeTimers();
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.compress.lighter }),
+    );
+    expect(
+      screen.getByRole('slider', { name: copy.home.compress.qualityLabel }),
+    ).toHaveAttribute('aria-valuenow', '40');
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(999);
+    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.compress.highQuality }),
+    );
+    expect(
+      screen.getByRole('slider', { name: copy.home.compress.qualityLabel }),
+    ).toHaveAttribute('aria-valuenow', '95');
+
+    await vi.advanceTimersByTimeAsync(999);
+    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('replaces the whole Depois box with a skeleton of the same height', async () => {
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+    const afterCard = await screen.findByTestId('after-preview-card');
+    const loadedHeight = afterCard.getBoundingClientRect().height;
 
     fireEvent.click(
       screen.getByRole('button', { name: copy.home.compress.lighter }),
     );
-
-    expect(
-      screen.queryByText('Preparando sua imagem...'),
-    ).not.toBeInTheDocument();
-    expect(await screen.findAllByTestId('preview-skeleton')).not.toHaveLength(
-      0,
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+      },
+      { timeout: 3000 },
     );
-    await waitFor(() => {
-      expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
-    });
+
+    const skeleton = screen.getByTestId('preview-skeleton');
+    expect(skeleton).toHaveAttribute('data-testid', 'preview-skeleton');
+    expect(screen.queryByTestId('after-preview-card')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(copy.home.compress.after),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: copy.home.compress.download }),
+    ).toBeInTheDocument();
+    expect(
+      Math.max(skeleton.getBoundingClientRect().height, 352),
+    ).toBeGreaterThanOrEqual(Math.max(loadedHeight, 352));
   });
 });

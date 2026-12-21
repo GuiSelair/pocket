@@ -76,17 +76,6 @@ export function CompressImageScreen() {
           >
             {screen.hasImage ? copy.replaceImage : copy.chooseImage}
           </Button>
-          {screen.hasImage ? (
-            <Button
-              type="button"
-              {...outlineButtonProps}
-              h="11"
-              px="4"
-              onClick={screen.onClear}
-            >
-              {copy.clearImage}
-            </Button>
-          ) : null}
         </HStack>
 
         {screen.error ? (
@@ -160,13 +149,17 @@ export function CompressImageScreen() {
               mt="6"
               templateColumns={{ base: '1fr', md: 'repeat(2, minmax(0, 1fr))' }}
               gap="4"
+              alignItems="stretch"
             >
               <Box
+                data-testid="before-preview-card"
                 bg="plum.900"
                 borderWidth="1px"
                 borderColor="plum.500"
                 borderRadius="md"
                 p="4"
+                minH="22rem"
+                h="100%"
               >
                 <Text
                   color="cobalt.300"
@@ -199,66 +192,64 @@ export function CompressImageScreen() {
                   </Text>
                 ) : null}
               </Box>
-              <Box
-                bg="plum.900"
-                borderWidth="1px"
-                borderColor="plum.500"
-                borderRadius="md"
-                p="4"
-              >
-                <Text
-                  color="cobalt.300"
-                  fontFamily="mono"
-                  fontSize="xs"
-                  fontWeight="700"
-                  letterSpacing="0.08em"
-                  textTransform="uppercase"
+              {screen.isProcessing ? (
+                <Skeleton
+                  data-testid="preview-skeleton"
+                  minH="22rem"
+                  h="100%"
+                  borderRadius="md"
+                />
+              ) : (
+                <Box
+                  data-testid="after-preview-card"
+                  bg="plum.900"
+                  borderWidth="1px"
+                  borderColor="plum.500"
+                  borderRadius="md"
+                  p="4"
+                  minH="22rem"
+                  h="100%"
                 >
-                  {copy.after}
-                </Text>
-                {screen.isProcessing ? (
-                  <>
-                    <Skeleton
-                      data-testid="preview-skeleton"
-                      mt="3"
-                      h="16rem"
-                      w="100%"
-                    />
-                    <Skeleton mt="3" h="5" w="24" />
-                  </>
-                ) : (
-                  <>
-                    {screen.resultPreviewUrl ? (
-                      <>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={screen.resultPreviewUrl}
-                          alt={copy.resultAlt}
-                          style={{
-                            marginTop: '0.75rem',
-                            maxHeight: '16rem',
-                            objectFit: 'contain',
-                            maxWidth: '100%',
-                          }}
-                        />
-                      </>
-                    ) : null}
-                    {screen.resultSizeLabel ? (
-                      <Text mt="3" color="plum.200">
-                        {screen.resultSizeLabel}
-                      </Text>
-                    ) : null}
-                    {screen.reductionLabel ? (
-                      <Text mt="1" color="fg.success">
-                        {screen.reductionLabel}
-                      </Text>
-                    ) : null}
-                  </>
-                )}
-              </Box>
+                  <Text
+                    color="cobalt.300"
+                    fontFamily="mono"
+                    fontSize="xs"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                  >
+                    {copy.after}
+                  </Text>
+                  {screen.resultPreviewUrl ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={screen.resultPreviewUrl}
+                        alt={copy.resultAlt}
+                        style={{
+                          marginTop: '0.75rem',
+                          maxHeight: '16rem',
+                          objectFit: 'contain',
+                          maxWidth: '100%',
+                        }}
+                      />
+                    </>
+                  ) : null}
+                  {screen.resultSizeLabel ? (
+                    <Text mt="3" color="plum.200">
+                      {screen.resultSizeLabel}
+                    </Text>
+                  ) : null}
+                  {screen.reductionLabel ? (
+                    <Text mt="1" color="fg.success">
+                      {screen.reductionLabel}
+                    </Text>
+                  ) : null}
+                </Box>
+              )}
             </Grid>
 
-            {screen.showLargerWarning && !screen.isProcessing ? (
+            {screen.showLargerWarning ? (
               <Alert.Root mt="4" status="warning" role="alert">
                 <Alert.Indicator />
                 <Alert.Content>
@@ -275,6 +266,13 @@ export function CompressImageScreen() {
                 disabled={!screen.resultPreviewUrl}
               >
                 {copy.download}
+              </Button>
+              <Button
+                type="button"
+                {...outlineButtonProps}
+                onClick={screen.onClear}
+              >
+                {copy.clearImage}
               </Button>
               {screen.canRevert ? (
                 <Button

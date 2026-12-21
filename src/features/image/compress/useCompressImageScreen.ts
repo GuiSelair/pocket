@@ -61,6 +61,8 @@ export interface CompressImageScreenModel {
   onClear: () => void;
 }
 
+const QUALITY_DEBOUNCE_MS = 1000;
+
 function clampQuality(value: number) {
   return Math.min(MAX_IMAGE_QUALITY, Math.max(MIN_IMAGE_QUALITY, value));
 }
@@ -84,6 +86,7 @@ function useObjectUrl(blob: Blob | null) {
 export function useCompressImageScreen(): CompressImageScreenModel {
   const copy = getMessages().home.compress;
   const inputQuality = useRef(DEFAULT_IMAGE_QUALITY);
+  const qualityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [original, setOriginal] = useState<StoredImage | null>(null);
   const [current, setCurrent] = useState<StoredImage | null>(null);
@@ -136,6 +139,14 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     [],
   );
 
+  const clearQualityTimer = useCallback(() => {
+    if (!qualityTimer.current) return;
+    clearTimeout(qualityTimer.current);
+    qualityTimer.current = null;
+  }, []);
+
+  useEffect(() => clearQualityTimer, [clearQualityTimer]);
+
   const onFileChange = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
@@ -167,9 +178,15 @@ export function useCompressImageScreen(): CompressImageScreenModel {
       const clamped = clampQuality(nextQuality);
       inputQuality.current = clamped;
       setQuality(clamped);
-      if (original) void compressOriginal(original, clamped);
+      if (!original) return;
+
+      clearQualityTimer();
+      qualityTimer.current = setTimeout(() => {
+        qualityTimer.current = null;
+        void compressOriginal(original, clamped);
+      }, QUALITY_DEBOUNCE_MS);
     },
-    [compressOriginal, original],
+    [clearQualityTimer, compressOriginal, original],
   );
 
   const onLighter = useCallback(() => {
@@ -204,6 +221,7 @@ export function useCompressImageScreen(): CompressImageScreenModel {
   }, [compressOriginal, quality]);
 
   const onClear = useCallback(async () => {
+    clearQualityTimer();
     await clearImageStore();
     setOriginal(null);
     setCurrent(null);
@@ -212,7 +230,7 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     setQuality(DEFAULT_IMAGE_QUALITY);
     inputQuality.current = DEFAULT_IMAGE_QUALITY;
     setTaskInput(null);
-  }, []);
+  }, [clearQualityTimer]);
 
   const originalSize = original?.size ?? 0;
   const resultSize = previewBlob?.size ?? 0;

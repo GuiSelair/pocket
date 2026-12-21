@@ -35,6 +35,9 @@ class TestOffscreenCanvas {
       1,
       Math.round(this.width * this.height * quality * 10),
     );
+    await new Promise((resolve) => {
+      setTimeout(resolve, 250);
+    });
     return new Blob([new Uint8Array(size)], { type });
   }
 }
