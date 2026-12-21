@@ -224,7 +224,7 @@ describe('compress image page', () => {
     });
   });
 
-  it('offers going back to the original after an accepted change', async () => {
+  it('does not offer going back to the original after an accepted change', async () => {
     const original = createTestImageFile('jpeg', {
       name: 'foto.jpg',
       size: 2000,
@@ -239,19 +239,12 @@ describe('compress image page', () => {
     renderCompressPage();
 
     expect(
-      await screen.findByRole('button', { name: copy.home.compress.revert }),
+      await screen.findByRole('button', { name: copy.home.compress.download }),
     ).toBeInTheDocument();
-
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.compress.revert }),
-    );
-
-    await waitFor(async () => {
-      const session = await loadImageSession();
-      expect(session?.current.size).toBe(original.size);
-    });
     expect(
-      screen.queryByRole('button', { name: copy.home.compress.revert }),
+      screen.queryByRole('button', {
+        name: 'Voltar para a imagem original',
+      }),
     ).not.toBeInTheDocument();
   });
 

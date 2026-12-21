@@ -57,7 +57,6 @@ export interface Messages {
       increase: string;
       increaseUnderOnePercent: string;
       largerResult: string;
-      revert: string;
       download: string;
       previewAlt: string;
       resultAlt: string;

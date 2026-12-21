@@ -75,7 +75,6 @@ export const ptBR: Messages = {
       increaseUnderOnePercent: 'menos de 1% maior (+{delta})',
       largerResult:
         'O resultado ficou maior que a original. Você pode manter a imagem original ou testar Converter imagem.',
-      revert: 'Voltar para a imagem original',
       download: 'Download',
       previewAlt: 'Prévia da imagem original',
       resultAlt: 'Prévia da imagem comprimida',

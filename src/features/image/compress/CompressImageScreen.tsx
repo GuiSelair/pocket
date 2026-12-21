@@ -336,15 +336,6 @@ export function CompressImageScreen() {
               >
                 {copy.clearImage}
               </Button>
-              {screen.canRevert ? (
-                <Button
-                  type="button"
-                  {...outlineButtonProps}
-                  onClick={screen.onRevert}
-                >
-                  {copy.revert}
-                </Button>
-              ) : null}
             </HStack>
           </>
         ) : null}

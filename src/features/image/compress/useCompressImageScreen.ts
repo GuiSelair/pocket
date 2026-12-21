@@ -30,7 +30,6 @@ import {
   acceptCurrentImage,
   clearImageStore,
   loadImageSession,
-  revertToOriginalImage,
   saveOriginalImage,
   type StoredImage,
 } from '../lib/imageStore';
@@ -44,7 +43,6 @@ export interface CompressImageScreenModel {
   quality: number;
   isProcessing: boolean;
   hasImage: boolean;
-  canRevert: boolean;
   originalPreviewUrl: string | null;
   resultPreviewUrl: string | null;
   originalSizeLabel: string | null;
@@ -57,7 +55,6 @@ export interface CompressImageScreenModel {
   onBalanced: () => void;
   onHighQuality: () => void;
   onDownload: () => void;
-  onRevert: () => void;
   onClear: () => void;
 }
 
@@ -90,8 +87,6 @@ export function useCompressImageScreen(): CompressImageScreenModel {
   const settledTaskInput = useRef<CompressImageTaskPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [original, setOriginal] = useState<StoredImage | null>(null);
-  const [current, setCurrent] = useState<StoredImage | null>(null);
-  const [canRevert, setCanRevert] = useState(false);
   const [quality, setQuality] = useState(DEFAULT_IMAGE_QUALITY);
   const [isAwaitingResult, setIsAwaitingResult] = useState(false);
   const [taskInput, setTaskInput] = useState<CompressImageTaskPayload | null>(
@@ -121,8 +116,6 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     loadImageSession().then(async (session) => {
       if (cancelled || !session) return;
       setOriginal(session.original);
-      setCurrent(session.current);
-      setCanRevert(!session.isCurrentOriginal);
       const bytes = await session.original.blob.arrayBuffer();
       if (cancelled) return;
       setTaskInput({
@@ -176,8 +169,6 @@ export function useCompressImageScreen(): CompressImageScreenModel {
       setError(null);
       const session = await saveOriginalImage(file);
       setOriginal(session.original);
-      setCurrent(session.current);
-      setCanRevert(false);
       await compressOriginal(session.original, quality);
     },
     [compressOriginal, copy.fileTooLarge, copy.unsupportedFile, quality],
@@ -225,25 +216,13 @@ export function useCompressImageScreen(): CompressImageScreenModel {
       previewBlob,
       buildCompressedDownloadName(original.name, previewBlob.type),
     );
-    const session = await acceptCurrentImage(previewBlob, original.name);
-    setCurrent(session.current);
-    setCanRevert(true);
+    await acceptCurrentImage(previewBlob, original.name);
   }, [original, previewBlob]);
-
-  const onRevert = useCallback(async () => {
-    const session = await revertToOriginalImage();
-    setOriginal(session.original);
-    setCurrent(session.current);
-    setCanRevert(false);
-    await compressOriginal(session.original, quality);
-  }, [compressOriginal, quality]);
 
   const onClear = useCallback(async () => {
     clearQualityTimer();
     await clearImageStore();
     setOriginal(null);
-    setCurrent(null);
-    setCanRevert(false);
     setError(null);
     setQuality(DEFAULT_IMAGE_QUALITY);
     setIsAwaitingResult(false);
@@ -258,11 +237,10 @@ export function useCompressImageScreen(): CompressImageScreenModel {
   return {
     copy,
     error,
-    fileName: original?.name ?? current?.name ?? null,
+    fileName: original?.name ?? null,
     quality,
     isProcessing: isPending || isAwaitingResult,
     hasImage: Boolean(original),
-    canRevert,
     originalPreviewUrl,
     resultPreviewUrl,
     originalSizeLabel: original ? formatFileSize(original.size) : null,
@@ -280,7 +258,6 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     onBalanced,
     onHighQuality,
     onDownload,
-    onRevert,
     onClear,
   };
 }
