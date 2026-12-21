@@ -241,7 +241,12 @@ export function CompressImageScreen() {
                     </Text>
                   ) : null}
                   {screen.reductionLabel ? (
-                    <Text mt="1" color="fg.success">
+                    <Text
+                      mt="1"
+                      color={
+                        screen.showLargerWarning ? 'fg.warning' : 'fg.success'
+                      }
+                    >
                       {screen.reductionLabel}
                     </Text>
                   ) : null}

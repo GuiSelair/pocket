@@ -17,6 +17,7 @@ import {
   saveOriginalImage,
 } from '@/features/image/lib/imageStore';
 import * as compressImageTask from '@/features/image/lib/compressImageTask';
+import { formatFileSize } from '@/features/image/lib/formatFileSize';
 import { MAX_IMAGE_BYTES } from '@/features/image/lib/validateImageFile';
 import { getMessages } from '@/i18n';
 
@@ -159,6 +160,49 @@ describe('compress image page', () => {
 
     const warning = await screen.findByRole('alert');
     expect(warning).toHaveTextContent(copy.home.compress.largerResult);
+    expect(await screen.findByText(/maior \(\+/)).toBeInTheDocument();
+  });
+
+  it('shows the saved size next to the reduction percentage', async () => {
+    const originalSize = Math.round(2.3 * 1024 * 1024);
+    const resultSize = Math.round(originalSize * 0.99);
+    vi.spyOn(compressImageTask, 'compressImageInWorker').mockResolvedValue({
+      bytes: new Uint8Array(resultSize).buffer,
+      type: 'image/jpeg',
+      size: resultSize,
+    });
+
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: originalSize }),
+    );
+
+    expect(
+      await screen.findByText(
+        `1% menor (-${formatFileSize(originalSize - resultSize)})`,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('2,3 MB')).toHaveLength(2);
+  });
+
+  it('shows the same-size label without a delta', async () => {
+    vi.spyOn(compressImageTask, 'compressImageInWorker').mockResolvedValue({
+      bytes: new Uint8Array(2000).buffer,
+      type: 'image/jpeg',
+      size: 2000,
+    });
+
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+
+    expect(
+      await screen.findByText(copy.home.compress.sameSize),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/menor \(-/)).not.toBeInTheDocument();
   });
 
   it('discards an unaccepted attempt when a new quality is tried', async () => {

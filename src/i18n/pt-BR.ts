@@ -68,7 +68,11 @@ export const ptBR: Messages = {
       highQuality: 'Alta qualidade',
       before: 'Antes',
       after: 'Depois',
-      reduction: '{percent}% menor',
+      reduction: '{percent}% menor (-{delta})',
+      reductionUnderOnePercent: 'menos de 1% menor (-{delta})',
+      sameSize: 'mesmo tamanho',
+      increase: '{percent}% maior (+{delta})',
+      increaseUnderOnePercent: 'menos de 1% maior (+{delta})',
       largerResult:
         'O resultado ficou maior que a original. Você pode manter a imagem original ou testar Converter imagem.',
       revert: 'Voltar para a imagem original',

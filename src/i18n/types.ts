@@ -52,6 +52,10 @@ export interface Messages {
       before: string;
       after: string;
       reduction: string;
+      reductionUnderOnePercent: string;
+      sameSize: string;
+      increase: string;
+      increaseUnderOnePercent: string;
       largerResult: string;
       revert: string;
       download: string;

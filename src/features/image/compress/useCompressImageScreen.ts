@@ -25,7 +25,7 @@ import {
   buildCompressedDownloadName,
   downloadBlob,
 } from '../lib/downloadFileName';
-import { formatFileSize, reductionPercent } from '../lib/formatFileSize';
+import { formatCompressionChange, formatFileSize } from '../lib/formatFileSize';
 import {
   acceptCurrentImage,
   clearImageStore,
@@ -254,8 +254,6 @@ export function useCompressImageScreen(): CompressImageScreenModel {
 
   const originalSize = original?.size ?? 0;
   const resultSize = previewBlob?.size ?? 0;
-  const percent =
-    original && previewBlob ? reductionPercent(originalSize, resultSize) : null;
 
   return {
     copy,
@@ -270,8 +268,8 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     originalSizeLabel: original ? formatFileSize(original.size) : null,
     resultSizeLabel: previewBlob ? formatFileSize(previewBlob.size) : null,
     reductionLabel:
-      percent !== null && percent > 0
-        ? copy.reduction.replace('{percent}', String(percent))
+      original && previewBlob
+        ? formatCompressionChange(originalSize, resultSize, copy)
         : null,
     showLargerWarning: Boolean(
       original && previewBlob && previewBlob.size > original.size,
