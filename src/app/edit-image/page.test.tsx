@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -768,5 +769,38 @@ describe('edit image page', () => {
     );
     await screen.findByRole('button', { name: copy.home.convert.download });
     expect(await savedColor()).toEqual(applied);
+  });
+
+  it('keeps the color changes on the image when switching tabs', async () => {
+    await uploadAndOpenEditor();
+    await openColorTab();
+    selectFilter('Sépia');
+
+    fireEvent.click(
+      screen.getByRole('tab', { name: copy.home.edit.cropLabel }),
+    );
+    const cropImage = within(screen.getByTestId('crop-stage')).getByRole(
+      'img',
+      {
+        hidden: true,
+      },
+    );
+    expect(cropImage.style.filter).toContain('color-preview-sepia');
+
+    await openColorTab();
+    applyColor();
+    fireEvent.click(
+      screen.getByRole('tab', { name: copy.home.edit.resizeLabel }),
+    );
+    expect(previewImage().style.filter).toContain('color-preview-sepia');
+    expect(cropImage.style.filter).toContain('color-preview-sepia');
+  });
+
+  it('shows the edit options and the preview in the same box', async () => {
+    await uploadAndOpenEditor();
+
+    const box = screen.getByTestId('editor-box');
+    expect(box).toContainElement(screen.getByRole('tablist'));
+    expect(box).toContainElement(screen.getByTestId('edit-preview'));
   });
 });

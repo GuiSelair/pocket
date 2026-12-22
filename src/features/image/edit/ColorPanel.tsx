@@ -78,6 +78,7 @@ function FilterButton({
   return (
     <Button
       type="button"
+      size="xs"
       {...(isSelected ? cobaltButtonProps : outlineButtonProps)}
       aria-pressed={isSelected}
       onClick={handleClick}
@@ -134,6 +135,7 @@ export function ColorPanel({
       <HStack gap="3" wrap="wrap">
         <Button
           type="button"
+          size="xs"
           {...cobaltButtonProps}
           onClick={onApply}
           disabled={!canApply}
@@ -142,6 +144,7 @@ export function ColorPanel({
         </Button>
         <Button
           type="button"
+          size="xs"
           {...outlineButtonProps}
           onClick={onResetAdjustments}
           disabled={!hasAdjustments(color)}
