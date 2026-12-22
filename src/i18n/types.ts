@@ -1,3 +1,7 @@
+import type {
+  AdjustmentKey,
+  ColorFilter,
+} from '@/features/image/lib/colorAdjustments';
 import type { CatalogCategory, CatalogToolId } from '@/tools/registry';
 
 export interface Messages {
@@ -111,6 +115,11 @@ export interface Messages {
       lockRatio: string;
       unlockRatio: string;
       resizeTooLarge: string;
+      colorLabel: string;
+      filtersLabel: string;
+      filters: Record<ColorFilter, string>;
+      adjustments: Record<AdjustmentKey, string>;
+      resetAdjustments: string;
       restoreOriginal: string;
       download: string;
       previewAlt: string;

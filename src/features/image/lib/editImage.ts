@@ -1,3 +1,10 @@
+import {
+  applyColorMatrix,
+  buildColorMatrix,
+  isNeutralColor,
+  NEUTRAL_COLOR,
+  type ColorSettings,
+} from './colorAdjustments';
 import type { CropRect } from './cropGeometry';
 
 export interface EditOperations {
@@ -7,6 +14,7 @@ export interface EditOperations {
   crop: CropRect;
   width: number;
   height: number;
+  color: ColorSettings;
 }
 
 export interface EditImageInput {
@@ -36,6 +44,8 @@ interface Canvas2D {
     dw?: number,
     dh?: number,
   ): void;
+  getImageData(sx: number, sy: number, sw: number, sh: number): ImageData;
+  putImageData(data: ImageData, dx: number, dy: number): void;
 }
 
 function mimeFromType(type: string) {
@@ -113,7 +123,8 @@ export function isUnchangedEdit(
     operations.crop.width === 1 &&
     operations.crop.height === 1 &&
     operations.width === width &&
-    operations.height === height
+    operations.height === height &&
+    isNeutralColor(operations.color)
   );
 }
 
@@ -177,6 +188,12 @@ export async function editImage({
       outputHeight,
     );
 
+    if (!isNeutralColor(operations.color)) {
+      const image = outputContext.getImageData(0, 0, outputWidth, outputHeight);
+      applyColorMatrix(image.data, buildColorMatrix(operations.color));
+      outputContext.putImageData(image, 0, 0);
+    }
+
     const result = await canvasToBlob(outputCanvas, type);
     return new Blob([result], { type });
   } finally {
@@ -209,6 +226,7 @@ export async function orientImage(
       crop: { x: 0, y: 0, width: 1, height: 1 },
       width: oriented.width,
       height: oriented.height,
+      color: NEUTRAL_COLOR,
     },
   });
 }

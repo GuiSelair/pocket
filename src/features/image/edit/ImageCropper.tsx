@@ -27,6 +27,7 @@ const HANDLE_CURSOR: Record<CropHandle, string> = {
 interface ImageCropperProps {
   src: string;
   alt: string;
+  filter?: string;
   crop: CropRect;
   aspect: CropAspect;
   imageWidth: number;
@@ -44,6 +45,7 @@ interface DragState {
 export function ImageCropper({
   src,
   alt,
+  filter,
   crop,
   aspect,
   imageWidth,
@@ -158,6 +160,7 @@ export function ImageCropper({
             width: 'auto',
             height: 'auto',
             objectFit: 'contain',
+            filter,
           }}
         />
         <Box

@@ -12,6 +12,7 @@ Object.defineProperty(globalThis, 'indexedDB', {
 class TestOffscreenCanvas {
   width: number;
   height: number;
+  pixel = new Uint8ClampedArray([200, 100, 50, 255]);
 
   constructor(width: number, height: number) {
     this.width = width;
@@ -26,6 +27,10 @@ class TestOffscreenCanvas {
       translate() {},
       rotate() {},
       scale() {},
+      getImageData: () => ({ data: this.pixel.slice() }),
+      putImageData: (image: { data: Uint8ClampedArray }) => {
+        this.pixel = image.data.slice();
+      },
     };
   }
 
@@ -43,7 +48,9 @@ class TestOffscreenCanvas {
     await new Promise((resolve) => {
       setTimeout(resolve, 250);
     });
-    return new Blob([new Uint8Array(size)], { type });
+    const bytes = new Uint8Array(size);
+    bytes.set(this.pixel.subarray(0, size));
+    return new Blob([bytes], { type });
   }
 }
 

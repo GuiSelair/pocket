@@ -13,6 +13,14 @@ import { getMessages, type Messages } from '@/i18n';
 import { useLatestTask } from '@/lib/useLatestTask';
 
 import {
+  buildColorMatrix,
+  isNeutralColor,
+  NEUTRAL_COLOR,
+  type AdjustmentKey,
+  type ColorFilter,
+  type ColorSettings,
+} from '../lib/colorAdjustments';
+import {
   createDefaultCrop,
   cropForAspect,
   flipCrop,
@@ -45,6 +53,7 @@ import {
   nextLockedSize,
 } from '../lib/resizeGeometry';
 import { validateImageFile } from '../lib/validateImageFile';
+import { useColorAdjustments } from './useColorAdjustments';
 
 type Rotation = EditOperations['rotation'];
 
@@ -80,6 +89,11 @@ export interface EditImageScreenModel {
   lockRatio: boolean;
   maxResizeDimension: number;
   resizeLimitMessage: string | null;
+  color: ColorSettings;
+  previewFilter: { id: string; values: string } | null;
+  onAdjustmentChange: (adjustment: AdjustmentKey, value: number) => void;
+  onFilterChange: (filter: ColorFilter) => void;
+  onResetAdjustments: () => void;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onContinueCurrent: () => void;
   onRestoreFromContinuity: () => void;
@@ -140,10 +154,41 @@ async function runEditTask(payload: EditImageTaskPayload) {
   return editImageTask(payload);
 }
 
+function useEditedBlob(payload: EditImageTaskPayload | null) {
+  const { outcome, isPending } = useLatestTask(runEditTask, payload);
+
+  const blob = useMemo(() => {
+    if (!outcome?.ok) return null;
+    return new Blob([outcome.result.bytes], { type: outcome.result.type });
+  }, [outcome]);
+
+  return { blob, isPending };
+}
+
+function buildPreviewFilter(color: ColorSettings) {
+  if (isNeutralColor(color)) return null;
+  const { filter, brightness, contrast, saturation } = color;
+  return {
+    // A new id per setting makes every browser repaint the filtered image.
+    id: `color-preview-${filter}-${brightness}-${contrast}-${saturation}`,
+    values: buildColorMatrix(color).join(' '),
+  };
+}
+
 export function useEditImageScreen(): EditImageScreenModel {
   const copy = getMessages().home.edit;
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openedFromOriginal = useRef(true);
+  const savedSinceOpen = useRef(false);
+  const {
+    color,
+    settledColor,
+    isColorSettling,
+    onAdjustmentChange,
+    onFilterChange,
+    onResetAdjustments,
+    resetColor,
+  } = useColorAdjustments(EDIT_PREVIEW_DEBOUNCE_MS);
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<ImageSession | null>(null);
   const [working, setWorking] = useState<StoredImage | null>(null);
@@ -171,15 +216,19 @@ export function useEditImageScreen(): EditImageScreenModel {
   const [orientedBlob, setOrientedBlob] = useState<Blob | null>(null);
   const [isAwaitingPreview, setIsAwaitingPreview] = useState(false);
 
-  const { outcome, isPending } = useLatestTask(
-    runEditTask,
-    working ? taskInput : null,
-  );
+  const preview = useEditedBlob(working ? taskInput : null);
+  const coloredInput = useMemo(() => {
+    if (!working || !taskInput || isNeutralColor(settledColor)) return null;
+    return {
+      ...taskInput,
+      operations: { ...taskInput.operations, color: settledColor },
+    };
+  }, [settledColor, taskInput, working]);
+  const colored = useEditedBlob(coloredInput);
 
-  const previewBlob = useMemo(() => {
-    if (!outcome?.ok) return null;
-    return new Blob([outcome.result.bytes], { type: outcome.result.type });
-  }, [outcome]);
+  const previewBlob = preview.blob;
+  const acceptedBlob = coloredInput ? colored.blob : previewBlob;
+  const isRendering = preview.isPending || colored.isPending;
 
   const currentPreviewUrl = useObjectUrl(working?.blob ?? null);
   const cropPreviewUrl = useObjectUrl(orientedBlob ?? working?.blob ?? null);
@@ -192,21 +241,26 @@ export function useEditImageScreen(): EditImageScreenModel {
     previewTimer.current = null;
   }, []);
 
-  const resetDraft = useCallback((nextWidth: number, nextHeight: number) => {
-    setCropAspect('free');
-    setCrop(createDefaultCrop());
-    setRotation(0);
-    setFlipHorizontal(false);
-    setFlipVertical(false);
-    setWidth(nextWidth);
-    setHeight(nextHeight);
-    setWidthInput(String(nextWidth));
-    setHeightInput(String(nextHeight));
-    setRatioWidth(nextWidth);
-    setRatioHeight(nextHeight);
-    setLockRatio(true);
-    setResizeLimitMessage(null);
-  }, []);
+  const resetDraft = useCallback(
+    (nextWidth: number, nextHeight: number) => {
+      setCropAspect('free');
+      setCrop(createDefaultCrop());
+      setRotation(0);
+      setFlipHorizontal(false);
+      setFlipVertical(false);
+      setWidth(nextWidth);
+      setHeight(nextHeight);
+      setWidthInput(String(nextWidth));
+      setHeightInput(String(nextHeight));
+      setRatioWidth(nextWidth);
+      setRatioHeight(nextHeight);
+      setLockRatio(true);
+      setResizeLimitMessage(null);
+      savedSinceOpen.current = false;
+      resetColor();
+    },
+    [resetColor],
+  );
 
   const openEditor = useCallback(
     async (image: StoredImage, nextSession: ImageSession) => {
@@ -278,6 +332,7 @@ export function useEditImageScreen(): EditImageScreenModel {
             crop,
             width,
             height,
+            color: NEUTRAL_COLOR,
           },
         });
         setIsAwaitingPreview(false);
@@ -300,7 +355,8 @@ export function useEditImageScreen(): EditImageScreenModel {
   ]);
 
   useEffect(() => {
-    if (!working || !previewBlob || isPending || isAwaitingPreview) return;
+    if (!working || !acceptedBlob || isRendering || isAwaitingPreview) return;
+    if (isColorSettling) return;
 
     const unchanged = isUnchangedEdit(
       {
@@ -310,6 +366,7 @@ export function useEditImageScreen(): EditImageScreenModel {
         crop,
         width,
         height,
+        color: settledColor,
       },
       imageWidth,
       imageHeight,
@@ -319,7 +376,12 @@ export function useEditImageScreen(): EditImageScreenModel {
 
     const persistPreview = async () => {
       if (unchanged) {
-        if (!openedFromOriginal.current) return;
+        if (!openedFromOriginal.current) {
+          if (!savedSinceOpen.current) return;
+          const reopened = await acceptCurrentImage(working.blob, working.name);
+          if (!cancelled) setSession(reopened);
+          return;
+        }
         const currentSession = await loadImageSession();
         if (cancelled || !currentSession || currentSession.isCurrentOriginal) {
           return;
@@ -329,7 +391,8 @@ export function useEditImageScreen(): EditImageScreenModel {
         return;
       }
 
-      const nextSession = await acceptCurrentImage(previewBlob, working.name);
+      savedSinceOpen.current = true;
+      const nextSession = await acceptCurrentImage(acceptedBlob, working.name);
       if (!cancelled) setSession(nextSession);
     };
 
@@ -339,6 +402,7 @@ export function useEditImageScreen(): EditImageScreenModel {
       cancelled = true;
     };
   }, [
+    acceptedBlob,
     crop,
     flipHorizontal,
     flipVertical,
@@ -346,9 +410,10 @@ export function useEditImageScreen(): EditImageScreenModel {
     imageHeight,
     imageWidth,
     isAwaitingPreview,
-    isPending,
-    previewBlob,
+    isColorSettling,
+    isRendering,
     rotation,
+    settledColor,
     width,
     working,
   ]);
@@ -534,13 +599,13 @@ export function useEditImageScreen(): EditImageScreenModel {
 
   const onDownload = useCallback(async () => {
     if (!working) return;
-    const blob = previewBlob ?? working.blob;
+    const blob = acceptedBlob ?? working.blob;
     downloadBlob(blob, buildEditedDownloadName(working.name, blob.type));
-    if (previewBlob) {
-      const nextSession = await acceptCurrentImage(previewBlob, working.name);
+    if (acceptedBlob) {
+      const nextSession = await acceptCurrentImage(acceptedBlob, working.name);
       setSession(nextSession);
     }
-  }, [previewBlob, working]);
+  }, [acceptedBlob, working]);
 
   const onClear = useCallback(async () => {
     clearPreviewTimer();
@@ -557,7 +622,7 @@ export function useEditImageScreen(): EditImageScreenModel {
   }, [clearPreviewTimer, resetDraft]);
 
   const hasImage = Boolean(working) && !showContinuity;
-  const isProcessing = isPending || isAwaitingPreview;
+  const isProcessing = isRendering || isAwaitingPreview || isColorSettling;
 
   return {
     copy,
@@ -567,14 +632,14 @@ export function useEditImageScreen(): EditImageScreenModel {
     isLoadingSession,
     showContinuity: showContinuity && !awaitingUpload,
     canRestoreOriginal: Boolean(session && !session.isCurrentOriginal),
-    canDownload: Boolean(working) && !isProcessing && Boolean(previewBlob),
+    canDownload: Boolean(working) && !isProcessing && Boolean(acceptedBlob),
     isProcessing,
     currentPreviewUrl,
     cropPreviewUrl,
     resultPreviewUrl,
     continuityPreviewUrl,
     currentSizeLabel: working ? formatFileSize(working.size) : null,
-    resultSizeLabel: previewBlob ? formatFileSize(previewBlob.size) : null,
+    resultSizeLabel: acceptedBlob ? formatFileSize(acceptedBlob.size) : null,
     crop,
     cropAspect,
     imageWidth: orientedSize(imageWidth, imageHeight, rotation).width,
@@ -589,6 +654,11 @@ export function useEditImageScreen(): EditImageScreenModel {
     lockRatio,
     maxResizeDimension: MAX_RESIZE_DIMENSION,
     resizeLimitMessage,
+    color,
+    previewFilter: buildPreviewFilter(color),
+    onAdjustmentChange,
+    onFilterChange,
+    onResetAdjustments,
     onFileChange,
     onContinueCurrent,
     onRestoreFromContinuity,
