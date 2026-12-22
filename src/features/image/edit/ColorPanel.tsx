@@ -91,21 +91,17 @@ function FilterButton({
 interface ColorPanelProps {
   copy: Messages['home']['edit'];
   color: ColorSettings;
-  canApply: boolean;
   onAdjustmentChange: (adjustment: AdjustmentKey, value: number) => void;
   onFilterChange: (filter: ColorFilter) => void;
   onResetAdjustments: () => void;
-  onApply: () => void;
 }
 
 export function ColorPanel({
   copy,
   color,
-  canApply,
   onAdjustmentChange,
   onFilterChange,
   onResetAdjustments,
-  onApply,
 }: ColorPanelProps) {
   return (
     <Stack gap="5">
@@ -132,26 +128,16 @@ export function ColorPanel({
         </Box>
       ))}
 
-      <HStack gap="3" wrap="wrap">
-        <Button
-          type="button"
-          size="xs"
-          {...cobaltButtonProps}
-          onClick={onApply}
-          disabled={!canApply}
-        >
-          {copy.apply}
-        </Button>
-        <Button
-          type="button"
-          size="xs"
-          {...outlineButtonProps}
-          onClick={onResetAdjustments}
-          disabled={!hasAdjustments(color)}
-        >
-          {copy.resetAdjustments}
-        </Button>
-      </HStack>
+      <Button
+        type="button"
+        size="xs"
+        alignSelf="flex-start"
+        {...outlineButtonProps}
+        onClick={onResetAdjustments}
+        disabled={!hasAdjustments(color)}
+      >
+        {copy.resetAdjustments}
+      </Button>
     </Stack>
   );
 }

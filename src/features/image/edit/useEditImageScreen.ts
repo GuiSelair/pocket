@@ -90,12 +90,10 @@ export interface EditImageScreenModel {
   maxResizeDimension: number;
   resizeLimitMessage: string | null;
   color: ColorSettings;
-  canApplyColor: boolean;
   previewFilter: { id: string; values: string } | null;
   onAdjustmentChange: (adjustment: AdjustmentKey, value: number) => void;
   onFilterChange: (filter: ColorFilter) => void;
   onResetAdjustments: () => void;
-  onApplyColor: () => void;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onContinueCurrent: () => void;
   onRestoreFromContinuity: () => void;
@@ -183,15 +181,14 @@ export function useEditImageScreen(): EditImageScreenModel {
   const openedFromOriginal = useRef(true);
   const savedSinceOpen = useRef(false);
   const {
-    draftColor,
-    appliedColor,
-    hasPendingColor,
+    color,
+    settledColor,
+    isColorSettling,
     onAdjustmentChange,
     onFilterChange,
     onResetAdjustments,
-    onApplyColor,
     resetColor,
-  } = useColorAdjustments();
+  } = useColorAdjustments(EDIT_PREVIEW_DEBOUNCE_MS);
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<ImageSession | null>(null);
   const [working, setWorking] = useState<StoredImage | null>(null);
@@ -221,12 +218,12 @@ export function useEditImageScreen(): EditImageScreenModel {
 
   const preview = useEditedBlob(working ? taskInput : null);
   const coloredInput = useMemo(() => {
-    if (!working || !taskInput || isNeutralColor(appliedColor)) return null;
+    if (!working || !taskInput || isNeutralColor(settledColor)) return null;
     return {
       ...taskInput,
-      operations: { ...taskInput.operations, color: appliedColor },
+      operations: { ...taskInput.operations, color: settledColor },
     };
-  }, [appliedColor, taskInput, working]);
+  }, [settledColor, taskInput, working]);
   const colored = useEditedBlob(coloredInput);
 
   const previewBlob = preview.blob;
@@ -359,6 +356,7 @@ export function useEditImageScreen(): EditImageScreenModel {
 
   useEffect(() => {
     if (!working || !acceptedBlob || isRendering || isAwaitingPreview) return;
+    if (isColorSettling) return;
 
     const unchanged = isUnchangedEdit(
       {
@@ -368,7 +366,7 @@ export function useEditImageScreen(): EditImageScreenModel {
         crop,
         width,
         height,
-        color: appliedColor,
+        color: settledColor,
       },
       imageWidth,
       imageHeight,
@@ -405,7 +403,6 @@ export function useEditImageScreen(): EditImageScreenModel {
     };
   }, [
     acceptedBlob,
-    appliedColor,
     crop,
     flipHorizontal,
     flipVertical,
@@ -413,8 +410,10 @@ export function useEditImageScreen(): EditImageScreenModel {
     imageHeight,
     imageWidth,
     isAwaitingPreview,
+    isColorSettling,
     isRendering,
     rotation,
+    settledColor,
     width,
     working,
   ]);
@@ -623,7 +622,7 @@ export function useEditImageScreen(): EditImageScreenModel {
   }, [clearPreviewTimer, resetDraft]);
 
   const hasImage = Boolean(working) && !showContinuity;
-  const isProcessing = isRendering || isAwaitingPreview;
+  const isProcessing = isRendering || isAwaitingPreview || isColorSettling;
 
   return {
     copy,
@@ -655,13 +654,11 @@ export function useEditImageScreen(): EditImageScreenModel {
     lockRatio,
     maxResizeDimension: MAX_RESIZE_DIMENSION,
     resizeLimitMessage,
-    color: draftColor,
-    canApplyColor: hasPendingColor,
-    previewFilter: buildPreviewFilter(draftColor),
+    color,
+    previewFilter: buildPreviewFilter(color),
     onAdjustmentChange,
     onFilterChange,
     onResetAdjustments,
-    onApplyColor,
     onFileChange,
     onContinueCurrent,
     onRestoreFromContinuity,

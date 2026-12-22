@@ -120,7 +120,6 @@ export interface Messages {
       filters: Record<ColorFilter, string>;
       adjustments: Record<AdjustmentKey, string>;
       resetAdjustments: string;
-      apply: string;
       restoreOriginal: string;
       download: string;
       previewAlt: string;

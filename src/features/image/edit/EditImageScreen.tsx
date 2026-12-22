@@ -8,6 +8,7 @@ import {
   Container,
   Field,
   Grid,
+  GridItem,
   Heading,
   HStack,
   Input,
@@ -40,6 +41,14 @@ import { ImageCropper } from './ImageCropper';
 import { useEditImageScreen } from './useEditImageScreen';
 
 const PREVIEW_FRAME_HEIGHT = '320px';
+
+const editorCardProps = {
+  bg: 'plum.900',
+  borderWidth: '1px',
+  borderColor: 'plum.500',
+  borderRadius: 'md',
+  p: '4',
+} as const;
 
 function IconAction({
   label,
@@ -275,191 +284,196 @@ export function EditImageScreen() {
             ) : null}
 
             <Grid
-              data-testid="editor-box"
               templateColumns={{
                 base: 'minmax(0, 1fr)',
                 lg: 'minmax(0, 1fr) minmax(0, 1fr)',
               }}
-              gap="6"
-              alignItems="start"
-              bg="plum.900"
-              borderWidth="1px"
-              borderColor="plum.500"
-              borderRadius="md"
-              p="4"
+              templateAreas={{
+                base: '"preview" "extras" "options"',
+                lg: '"options preview" ". extras"',
+              }}
+              columnGap="6"
+              rowGap="4"
             >
-              <Tabs.Root
-                defaultValue="crop"
-                variant="enclosed"
-                fitted
-                order={{ base: 2, lg: 1 }}
+              <GridItem
+                data-testid="editor-options-card"
+                area="options"
                 minW="0"
+                {...editorCardProps}
               >
-                <Tabs.List>
-                  <Tabs.Trigger value="crop">{copy.cropLabel}</Tabs.Trigger>
-                  <Tabs.Trigger value="resize">{copy.resizeLabel}</Tabs.Trigger>
-                  <Tabs.Trigger value="color">{copy.colorLabel}</Tabs.Trigger>
-                </Tabs.List>
-                <Tabs.Content value="crop" pt="4">
-                  <HStack gap="2" wrap="wrap">
-                    <Button
-                      type="button"
-                      size="xs"
-                      {...(screen.cropAspect === 'free'
-                        ? cobaltButtonProps
-                        : outlineButtonProps)}
-                      onClick={() => screen.onCropAspectChange('free')}
-                    >
-                      {copy.cropFree}
-                    </Button>
-                    {CROP_ASPECTS.map((aspect) => (
+                <Tabs.Root
+                  defaultValue="crop"
+                  variant="enclosed"
+                  fitted
+                  minW="0"
+                >
+                  <Tabs.List>
+                    <Tabs.Trigger value="crop">{copy.cropLabel}</Tabs.Trigger>
+                    <Tabs.Trigger value="resize">
+                      {copy.resizeLabel}
+                    </Tabs.Trigger>
+                    <Tabs.Trigger value="color">{copy.colorLabel}</Tabs.Trigger>
+                  </Tabs.List>
+                  <Tabs.Content value="crop" pt="4">
+                    <HStack gap="2" wrap="wrap">
                       <Button
-                        key={aspect}
                         type="button"
                         size="xs"
-                        {...(screen.cropAspect === aspect
+                        {...(screen.cropAspect === 'free'
                           ? cobaltButtonProps
                           : outlineButtonProps)}
-                        onClick={() => screen.onCropAspectChange(aspect)}
+                        onClick={() => screen.onCropAspectChange('free')}
                       >
-                        {aspect}
+                        {copy.cropFree}
                       </Button>
-                    ))}
-                  </HStack>
-                  {screen.cropPreviewUrl ? (
-                    <Box mt="4">
-                      <ImageCropper
-                        src={screen.cropPreviewUrl}
-                        alt={copy.previewAlt}
-                        filter={colorFilter}
-                        crop={screen.crop}
-                        aspect={screen.cropAspect}
-                        imageWidth={screen.imageWidth}
-                        imageHeight={screen.imageHeight}
-                        onCropChange={screen.onCropChange}
-                      />
-                    </Box>
-                  ) : null}
-                  <HStack mt="4" gap="2" wrap="wrap">
-                    <IconAction
-                      size="xs"
-                      label={copy.rotateLeft}
-                      onClick={screen.onRotateLeft}
-                    >
-                      <RotateCcw size={14} aria-hidden="true" />
-                    </IconAction>
-                    <IconAction
-                      size="xs"
-                      label={copy.rotateRight}
-                      onClick={screen.onRotateRight}
-                    >
-                      <RotateCw size={14} aria-hidden="true" />
-                    </IconAction>
-                    <IconAction
-                      size="xs"
-                      label={copy.flipHorizontal}
-                      onClick={screen.onFlipHorizontal}
-                    >
-                      <FlipHorizontal size={14} aria-hidden="true" />
-                    </IconAction>
-                    <IconAction
-                      size="xs"
-                      label={copy.flipVertical}
-                      onClick={screen.onFlipVertical}
-                    >
-                      <FlipVertical size={14} aria-hidden="true" />
-                    </IconAction>
-                  </HStack>
-                </Tabs.Content>
-                <Tabs.Content value="resize" pt="4">
-                  <HStack gap="3" wrap="wrap" align="end">
-                    <Field.Root maxW="8rem">
-                      <Field.Label color="plum.200">
-                        {copy.widthLabel}
-                      </Field.Label>
-                      <Input
-                        type="number"
-                        min={1}
-                        max={screen.maxResizeDimension}
-                        value={screen.widthInput}
-                        onChange={handleWidthChange}
-                        onBlur={screen.onWidthBlur}
-                        bg="plum.900"
-                        color="brand.cream"
-                        borderColor="plum.500"
-                      />
-                    </Field.Root>
-                    <Field.Root maxW="8rem">
-                      <Field.Label color="plum.200">
-                        {copy.heightLabel}
-                      </Field.Label>
-                      <Input
-                        type="number"
-                        min={1}
-                        max={screen.maxResizeDimension}
-                        value={screen.heightInput}
-                        onChange={handleHeightChange}
-                        onBlur={screen.onHeightBlur}
-                        bg="plum.900"
-                        color="brand.cream"
-                        borderColor="plum.500"
-                      />
-                    </Field.Root>
-                    <Tooltip.Root openDelay={200}>
-                      <Tooltip.Trigger asChild>
+                      {CROP_ASPECTS.map((aspect) => (
                         <Button
+                          key={aspect}
                           type="button"
                           size="xs"
-                          mb="1"
-                          {...(screen.lockRatio
+                          {...(screen.cropAspect === aspect
                             ? cobaltButtonProps
                             : outlineButtonProps)}
-                          aria-label={copy.lockRatio}
-                          aria-pressed={screen.lockRatio}
-                          onClick={screen.onToggleLock}
-                          px="2"
+                          onClick={() => screen.onCropAspectChange(aspect)}
                         >
-                          {screen.lockRatio ? (
-                            <Lock size={14} aria-hidden="true" />
-                          ) : (
-                            <LockOpen size={14} aria-hidden="true" />
-                          )}
+                          {aspect}
                         </Button>
-                      </Tooltip.Trigger>
-                      <Portal>
-                        <Tooltip.Positioner>
-                          <Tooltip.Content>
-                            {screen.lockRatio
-                              ? copy.lockRatio
-                              : copy.unlockRatio}
-                          </Tooltip.Content>
-                        </Tooltip.Positioner>
-                      </Portal>
-                    </Tooltip.Root>
-                  </HStack>
-                  {screen.resizeLimitMessage ? (
-                    <Text mt="3" color="fg.error" role="alert">
-                      {screen.resizeLimitMessage}
-                    </Text>
-                  ) : null}
-                </Tabs.Content>
-                <Tabs.Content value="color" pt="4">
-                  <ColorPanel
-                    copy={copy}
-                    color={screen.color}
-                    canApply={screen.canApplyColor}
-                    onAdjustmentChange={screen.onAdjustmentChange}
-                    onFilterChange={screen.onFilterChange}
-                    onResetAdjustments={screen.onResetAdjustments}
-                    onApply={screen.onApplyColor}
-                  />
-                </Tabs.Content>
-              </Tabs.Root>
+                      ))}
+                    </HStack>
+                    {screen.cropPreviewUrl ? (
+                      <Box mt="4">
+                        <ImageCropper
+                          src={screen.cropPreviewUrl}
+                          alt={copy.previewAlt}
+                          filter={colorFilter}
+                          crop={screen.crop}
+                          aspect={screen.cropAspect}
+                          imageWidth={screen.imageWidth}
+                          imageHeight={screen.imageHeight}
+                          onCropChange={screen.onCropChange}
+                        />
+                      </Box>
+                    ) : null}
+                    <HStack mt="4" gap="2" wrap="wrap">
+                      <IconAction
+                        size="xs"
+                        label={copy.rotateLeft}
+                        onClick={screen.onRotateLeft}
+                      >
+                        <RotateCcw size={14} aria-hidden="true" />
+                      </IconAction>
+                      <IconAction
+                        size="xs"
+                        label={copy.rotateRight}
+                        onClick={screen.onRotateRight}
+                      >
+                        <RotateCw size={14} aria-hidden="true" />
+                      </IconAction>
+                      <IconAction
+                        size="xs"
+                        label={copy.flipHorizontal}
+                        onClick={screen.onFlipHorizontal}
+                      >
+                        <FlipHorizontal size={14} aria-hidden="true" />
+                      </IconAction>
+                      <IconAction
+                        size="xs"
+                        label={copy.flipVertical}
+                        onClick={screen.onFlipVertical}
+                      >
+                        <FlipVertical size={14} aria-hidden="true" />
+                      </IconAction>
+                    </HStack>
+                  </Tabs.Content>
+                  <Tabs.Content value="resize" pt="4">
+                    <HStack gap="3" wrap="wrap" align="end">
+                      <Field.Root maxW="8rem">
+                        <Field.Label color="plum.200">
+                          {copy.widthLabel}
+                        </Field.Label>
+                        <Input
+                          type="number"
+                          min={1}
+                          max={screen.maxResizeDimension}
+                          value={screen.widthInput}
+                          onChange={handleWidthChange}
+                          onBlur={screen.onWidthBlur}
+                          bg="plum.900"
+                          color="brand.cream"
+                          borderColor="plum.500"
+                        />
+                      </Field.Root>
+                      <Field.Root maxW="8rem">
+                        <Field.Label color="plum.200">
+                          {copy.heightLabel}
+                        </Field.Label>
+                        <Input
+                          type="number"
+                          min={1}
+                          max={screen.maxResizeDimension}
+                          value={screen.heightInput}
+                          onChange={handleHeightChange}
+                          onBlur={screen.onHeightBlur}
+                          bg="plum.900"
+                          color="brand.cream"
+                          borderColor="plum.500"
+                        />
+                      </Field.Root>
+                      <Tooltip.Root openDelay={200}>
+                        <Tooltip.Trigger asChild>
+                          <Button
+                            type="button"
+                            size="xs"
+                            mb="1"
+                            {...(screen.lockRatio
+                              ? cobaltButtonProps
+                              : outlineButtonProps)}
+                            aria-label={copy.lockRatio}
+                            aria-pressed={screen.lockRatio}
+                            onClick={screen.onToggleLock}
+                            px="2"
+                          >
+                            {screen.lockRatio ? (
+                              <Lock size={14} aria-hidden="true" />
+                            ) : (
+                              <LockOpen size={14} aria-hidden="true" />
+                            )}
+                          </Button>
+                        </Tooltip.Trigger>
+                        <Portal>
+                          <Tooltip.Positioner>
+                            <Tooltip.Content>
+                              {screen.lockRatio
+                                ? copy.lockRatio
+                                : copy.unlockRatio}
+                            </Tooltip.Content>
+                          </Tooltip.Positioner>
+                        </Portal>
+                      </Tooltip.Root>
+                    </HStack>
+                    {screen.resizeLimitMessage ? (
+                      <Text mt="3" color="fg.error" role="alert">
+                        {screen.resizeLimitMessage}
+                      </Text>
+                    ) : null}
+                  </Tabs.Content>
+                  <Tabs.Content value="color" pt="4">
+                    <ColorPanel
+                      copy={copy}
+                      color={screen.color}
+                      onAdjustmentChange={screen.onAdjustmentChange}
+                      onFilterChange={screen.onFilterChange}
+                      onResetAdjustments={screen.onResetAdjustments}
+                    />
+                  </Tabs.Content>
+                </Tabs.Root>
+              </GridItem>
 
-              <Box
+              <GridItem
                 data-testid="preview-preview-card"
-                order={{ base: 1, lg: 2 }}
+                area="preview"
                 minW="0"
+                {...editorCardProps}
               >
                 <Text
                   color="cobalt.300"
@@ -501,49 +515,51 @@ export function EditImageScreen() {
                     ) : null}
                   </>
                 )}
-              </Box>
+              </GridItem>
+
+              <GridItem area="extras" minW="0">
+                <Collapsible.Root>
+                  <Collapsible.Trigger asChild>
+                    <Button type="button" {...outlineButtonProps}>
+                      {copy.original}
+                    </Button>
+                  </Collapsible.Trigger>
+                  <Collapsible.Content>
+                    <Box
+                      data-testid="current-preview-card"
+                      mt="3"
+                      bg="plum.900"
+                      borderWidth="1px"
+                      borderColor="plum.500"
+                      borderRadius="md"
+                      p="4"
+                    >
+                      <PreviewFrame
+                        testId="current-image-frame"
+                        src={screen.currentPreviewUrl}
+                        alt={copy.previewAlt}
+                      />
+                      {screen.currentSizeLabel ? (
+                        <Text mt="3" color="plum.200">
+                          {screen.currentSizeLabel}
+                        </Text>
+                      ) : null}
+                    </Box>
+                  </Collapsible.Content>
+                </Collapsible.Root>
+
+                {screen.canRestoreOriginal ? (
+                  <Button
+                    type="button"
+                    mt="4"
+                    {...outlineButtonProps}
+                    onClick={screen.onRestoreOriginal}
+                  >
+                    {copy.restoreOriginal}
+                  </Button>
+                ) : null}
+              </GridItem>
             </Grid>
-
-            <Collapsible.Root mt="4">
-              <Collapsible.Trigger asChild>
-                <Button type="button" {...outlineButtonProps}>
-                  {copy.original}
-                </Button>
-              </Collapsible.Trigger>
-              <Collapsible.Content>
-                <Box
-                  data-testid="current-preview-card"
-                  mt="3"
-                  bg="plum.900"
-                  borderWidth="1px"
-                  borderColor="plum.500"
-                  borderRadius="md"
-                  p="4"
-                >
-                  <PreviewFrame
-                    testId="current-image-frame"
-                    src={screen.currentPreviewUrl}
-                    alt={copy.previewAlt}
-                  />
-                  {screen.currentSizeLabel ? (
-                    <Text mt="3" color="plum.200">
-                      {screen.currentSizeLabel}
-                    </Text>
-                  ) : null}
-                </Box>
-              </Collapsible.Content>
-            </Collapsible.Root>
-
-            {screen.canRestoreOriginal ? (
-              <Button
-                type="button"
-                mt="4"
-                {...outlineButtonProps}
-                onClick={screen.onRestoreOriginal}
-              >
-                {copy.restoreOriginal}
-              </Button>
-            ) : null}
           </Box>
         ) : null}
       </Container>

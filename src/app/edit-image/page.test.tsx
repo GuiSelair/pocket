@@ -59,10 +59,6 @@ function selectFilter(name: string) {
   fireEvent.click(screen.getByRole('button', { name }));
 }
 
-function applyColor() {
-  fireEvent.click(screen.getByRole('button', { name: copy.home.edit.apply }));
-}
-
 async function pressOnSlider(name: string, key: string) {
   const slider = screen.getByRole('slider', { name });
   await act(async () => slider.focus());
@@ -90,10 +86,6 @@ async function waitForSavedBlackAndWhite() {
     },
     { timeout: 3000 },
   );
-}
-
-function waitForRender() {
-  return new Promise((resolve) => setTimeout(resolve, 900));
 }
 
 describe('edit image page', () => {
@@ -176,9 +168,7 @@ describe('edit image page', () => {
       screen.getByRole('tab', { name: copy.home.edit.resizeLabel }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('edit-preview')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: copy.home.edit.apply }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Aplicar')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('link', {
         name: copy.home.catalog.tools['compress-image'].title,
@@ -568,7 +558,7 @@ describe('edit image page', () => {
     expect(screen.queryByText(forbiddenTerms)).toBeNull();
   });
 
-  it('previews filters and adjustments without saving them', async () => {
+  it('previews filters and adjustments live', async () => {
     await uploadAndOpenEditor();
     await openColorTab();
 
@@ -581,9 +571,21 @@ describe('edit image page', () => {
         'color-preview-sepia-1-0-0',
       ),
     );
+  });
 
-    await waitForRender();
-    expect((await loadImageSession())?.isCurrentOriginal).toBe(true);
+  it('saves a color change without any save button', async () => {
+    await uploadAndOpenEditor();
+    await openColorTab();
+
+    selectFilter('Preto e branco');
+
+    expect(screen.queryByText('Aplicar')).not.toBeInTheDocument();
+    await waitForSavedBlackAndWhite();
+    expect(
+      await screen.findByRole('button', {
+        name: copy.home.edit.restoreOriginal,
+      }),
+    ).toBeInTheDocument();
   });
 
   it('resets the three adjustments and keeps the selected filter', async () => {
@@ -616,7 +618,7 @@ describe('edit image page', () => {
     );
   });
 
-  it('saves the colors only after "Aplicar" and downloads that version', async () => {
+  it('downloads the version with the selected colors', async () => {
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => {});
@@ -624,11 +626,9 @@ describe('edit image page', () => {
     await openColorTab();
 
     selectFilter('Preto e branco');
-    applyColor();
     await waitForSavedBlackAndWhite();
-    const applied = await savedColor();
+    const colored = await savedColor();
 
-    selectFilter('Quente');
     const download = screen.getByRole('button', {
       name: copy.home.edit.download,
     });
@@ -638,10 +638,10 @@ describe('edit image page', () => {
     await waitFor(() => expect(click).toHaveBeenCalled());
     const link = click.mock.instances[0] as HTMLAnchorElement;
     expect(link.download).toMatch(/^foto-edit-[0-9a-f]+\.jpg$/);
-    expect(await savedColor()).toEqual(applied);
+    expect(await savedColor()).toEqual(colored);
   });
 
-  it('keeps unapplied colors out of a saved rotation', async () => {
+  it('keeps the colors in a saved rotation', async () => {
     await uploadAndOpenEditor();
     await openColorTab();
     selectFilter('Preto e branco');
@@ -653,20 +653,13 @@ describe('edit image page', () => {
       await screen.findByRole('button', { name: copy.home.edit.rotateRight }),
     );
 
-    await waitFor(
-      async () =>
-        expect((await loadImageSession())?.isCurrentOriginal).toBe(false),
-      { timeout: 3000 },
-    );
-    const [red, , blue] = await savedColor();
-    expect(red).not.toBe(blue);
+    await waitForSavedBlackAndWhite();
   });
 
-  it('keeps applied colors after a later resize', async () => {
+  it('keeps the colors after a later resize', async () => {
     await uploadAndOpenEditor();
     await openColorTab();
     selectFilter('Preto e branco');
-    applyColor();
     await waitForSavedBlackAndWhite();
     const before = (await loadImageSession())?.current.size;
 
@@ -685,7 +678,7 @@ describe('edit image page', () => {
     await waitForSavedBlackAndWhite();
   });
 
-  it('goes back to the opened image when neutral colors are applied', async () => {
+  it('goes back to the opened image when the colors are neutral', async () => {
     await saveOriginalImage(createTestImageFile('jpeg', { name: 'foto.jpg' }));
     await acceptCurrentImage(
       createTestImageFile('jpeg', { name: 'foto.jpg', size: 800 }),
@@ -700,11 +693,9 @@ describe('edit image page', () => {
     await openColorTab();
 
     selectFilter('Preto e branco');
-    applyColor();
     await waitForSavedBlackAndWhite();
 
     selectFilter('Original');
-    applyColor();
 
     await waitFor(
       async () => expect((await loadImageSession())?.current.size).toBe(800),
@@ -712,11 +703,10 @@ describe('edit image page', () => {
     );
   });
 
-  it('undoes applied colors when going back to the original image', async () => {
+  it('undoes the colors when going back to the original image', async () => {
     await uploadAndOpenEditor();
     await openColorTab();
     selectFilter('Sépia');
-    applyColor();
 
     fireEvent.click(
       await screen.findByRole(
@@ -740,13 +730,11 @@ describe('edit image page', () => {
     expect(previewImage().style.filter).toBe('');
   });
 
-  it('carries the applied version to another image tool', async () => {
+  it('carries the colored version to another image tool', async () => {
     await uploadAndOpenEditor();
     await openColorTab();
     selectFilter('Preto e branco');
-    applyColor();
     await waitForSavedBlackAndWhite();
-    selectFilter('Quente');
     const applied = await savedColor();
 
     cleanup();
@@ -788,7 +776,6 @@ describe('edit image page', () => {
     expect(cropImage.style.filter).toContain('color-preview-sepia');
 
     await openColorTab();
-    applyColor();
     fireEvent.click(
       screen.getByRole('tab', { name: copy.home.edit.resizeLabel }),
     );
@@ -796,11 +783,14 @@ describe('edit image page', () => {
     expect(cropImage.style.filter).toContain('color-preview-sepia');
   });
 
-  it('shows the edit options and the preview in the same box', async () => {
+  it('shows the edit options and the preview in two separate boxes', async () => {
     await uploadAndOpenEditor();
 
-    const box = screen.getByTestId('editor-box');
-    expect(box).toContainElement(screen.getByRole('tablist'));
-    expect(box).toContainElement(screen.getByTestId('edit-preview'));
+    const options = screen.getByTestId('editor-options-card');
+    const preview = screen.getByTestId('preview-preview-card');
+    expect(options).toContainElement(screen.getByRole('tablist'));
+    expect(options).not.toContainElement(preview);
+    expect(preview).toContainElement(screen.getByTestId('edit-preview'));
+    expect(preview).not.toContainElement(options);
   });
 });

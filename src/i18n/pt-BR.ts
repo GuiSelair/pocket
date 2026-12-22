@@ -158,7 +158,6 @@ export const ptBR: Messages = {
         saturation: 'Saturação',
       },
       resetAdjustments: 'Zerar ajustes',
-      apply: 'Aplicar',
       restoreOriginal: 'Voltar para a imagem original',
       download: 'Download',
       previewAlt: 'Prévia da imagem atual',
