@@ -485,7 +485,7 @@ export function EditImageScreen() {
                 >
                   {copy.preview}
                 </Text>
-                {screen.isProcessing && !screen.resultPreviewUrl ? (
+                {screen.isProcessing ? (
                   <Skeleton
                     data-testid="preview-skeleton"
                     mt="3"
@@ -493,28 +493,16 @@ export function EditImageScreen() {
                     borderRadius="md"
                   />
                 ) : (
-                  <>
-                    {screen.isProcessing ? (
-                      <Skeleton
-                        data-testid="preview-skeleton"
-                        mt="3"
-                        h="4px"
-                        borderRadius="md"
-                      />
-                    ) : null}
-                    <PreviewFrame
-                      testId="edit-preview"
-                      src={screen.resultPreviewUrl}
-                      alt={copy.resultAlt}
-                      filter={colorFilter}
-                    />
-                    {screen.resultSizeLabel ? (
-                      <Text mt="3" color="plum.200">
-                        {screen.resultSizeLabel}
-                      </Text>
-                    ) : null}
-                  </>
+                  <PreviewFrame
+                    testId="edit-preview"
+                    src={screen.resultPreviewUrl}
+                    alt={copy.resultAlt}
+                    filter={colorFilter}
+                  />
                 )}
+                <Text mt="3" minH="6" color="plum.200">
+                  {screen.isProcessing ? null : screen.resultSizeLabel}
+                </Text>
               </GridItem>
 
               <GridItem area="extras" minW="0">

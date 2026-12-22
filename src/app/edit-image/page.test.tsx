@@ -321,7 +321,7 @@ describe('edit image page', () => {
       screen.getByRole('button', { name: copy.home.edit.rotateRight }),
     );
     expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
-    expect(screen.getByTestId('edit-preview')).toBeInTheDocument();
+    expect(screen.queryByTestId('edit-preview')).not.toBeInTheDocument();
 
     await vi.advanceTimersByTimeAsync(399);
     expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
@@ -329,6 +329,19 @@ describe('edit image page', () => {
     await vi.advanceTimersByTimeAsync(1);
     vi.useRealTimers();
     expect(await screen.findByTestId('edit-preview')).toBeInTheDocument();
+    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
+  });
+
+  it('swaps the preview for a skeleton while a preset loads', async () => {
+    await uploadAndOpenEditor();
+    await openColorTab();
+
+    selectFilter(copy.home.edit.filters.blackAndWhite);
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+    expect(screen.queryByTestId('edit-preview')).not.toBeInTheDocument();
+
+    expect(await screen.findByTestId('edit-preview')).toBeInTheDocument();
+    expect(screen.queryByTestId('preview-skeleton')).not.toBeInTheDocument();
   });
 
   it('keeps the edited preview as the current image without download', async () => {
@@ -563,7 +576,11 @@ describe('edit image page', () => {
     await openColorTab();
 
     selectFilter('Sépia');
-    expect(previewImage().style.filter).toContain('color-preview-sepia-0-0-0');
+    await waitFor(() =>
+      expect(previewImage().style.filter).toContain(
+        'color-preview-sepia-0-0-0',
+      ),
+    );
 
     await pressOnSlider('Brilho', 'ArrowRight');
     await waitFor(() =>
@@ -727,7 +744,7 @@ describe('edit image page', () => {
         'true',
       ),
     );
-    expect(previewImage().style.filter).toBe('');
+    await waitFor(() => expect(previewImage().style.filter).toBe(''));
   });
 
   it('carries the colored version to another image tool', async () => {
@@ -779,7 +796,9 @@ describe('edit image page', () => {
     fireEvent.click(
       screen.getByRole('tab', { name: copy.home.edit.resizeLabel }),
     );
-    expect(previewImage().style.filter).toContain('color-preview-sepia');
+    await waitFor(() =>
+      expect(previewImage().style.filter).toContain('color-preview-sepia'),
+    );
     expect(cropImage.style.filter).toContain('color-preview-sepia');
   });
 
