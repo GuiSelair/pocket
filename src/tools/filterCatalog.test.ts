@@ -24,19 +24,22 @@ function textFor(tool: (typeof catalogTools)[number]) {
 }
 
 describe('catalog registry', () => {
-  it('lists the active compress and edit image tools', () => {
+  it('lists the active compress, convert and edit image tools', () => {
     expect(catalogTools.map((tool) => tool.id)).toEqual([
       'compress-image',
+      'convert-image',
       'edit-image',
     ]);
     expect(catalogTools[0]?.href).toBe('/compress-image');
-    expect(catalogTools[1]?.href).toBe('/edit-image');
+    expect(catalogTools[1]?.href).toBe('/convert-image');
+    expect(catalogTools[2]?.href).toBe('/edit-image');
     expect(catalogTools.every((tool) => tool.status === 'ready')).toBe(true);
   });
 
   it('exposes ready tools for shared navigation', () => {
     expect(getReadyCatalogTools(catalogTools).map((tool) => tool.id)).toEqual([
       'compress-image',
+      'convert-image',
       'edit-image',
     ]);
   });
@@ -94,18 +97,23 @@ describe('catalog registry', () => {
 
   it('filters by category and accent-insensitive search', () => {
     expect(filterCatalogTools(catalogTools, '', 'all', textFor)).toHaveLength(
-      2,
+      3,
     );
     expect(
       filterCatalogTools(catalogTools, '', 'image', textFor).map(
         (tool) => tool.id,
       ),
-    ).toEqual(['compress-image', 'edit-image']);
+    ).toEqual(['compress-image', 'convert-image', 'edit-image']);
     expect(
       filterCatalogTools(catalogTools, 'comprimir', 'all', textFor).map(
         (tool) => tool.id,
       ),
     ).toEqual(['compress-image']);
+    expect(
+      filterCatalogTools(catalogTools, 'converter', 'all', textFor).map(
+        (tool) => tool.id,
+      ),
+    ).toEqual(['convert-image']);
     expect(
       filterCatalogTools(catalogTools, 'editar', 'all', textFor).map(
         (tool) => tool.id,

@@ -374,7 +374,7 @@ describe('edit image page', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: copy.home.continuity.restoreOriginal,
+        name: copy.home.continuity.useOriginal,
       }),
     ).toBeInTheDocument();
     expect(

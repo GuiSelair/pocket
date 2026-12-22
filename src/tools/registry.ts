@@ -22,6 +22,13 @@ export const catalogTools = [
     href: '/compress-image',
   },
   {
+    id: 'convert-image',
+    category: 'image',
+    engine: 'worker',
+    status: 'ready',
+    href: '/convert-image',
+  },
+  {
     id: 'edit-image',
     category: 'image',
     engine: 'worker',

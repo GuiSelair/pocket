@@ -51,10 +51,10 @@ export const EDIT_PREVIEW_DEBOUNCE_MS = 400;
 
 export interface EditImageScreenModel {
   copy: Messages['home']['edit'];
-  continuityCopy: Messages['home']['continuity'];
   error: string | null;
   fileName: string | null;
   hasImage: boolean;
+  isLoadingSession: boolean;
   showContinuity: boolean;
   canRestoreOriginal: boolean;
   canDownload: boolean;
@@ -141,11 +141,11 @@ async function runEditTask(payload: EditImageTaskPayload) {
 
 export function useEditImageScreen(): EditImageScreenModel {
   const copy = getMessages().home.edit;
-  const continuityCopy = getMessages().home.continuity;
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<ImageSession | null>(null);
   const [working, setWorking] = useState<StoredImage | null>(null);
+  const [isLoadingSession, setIsLoadingSession] = useState(true);
   const [showContinuity, setShowContinuity] = useState(false);
   const [awaitingUpload, setAwaitingUpload] = useState(false);
   const [imageWidth, setImageWidth] = useState(1);
@@ -228,10 +228,12 @@ export function useEditImageScreen(): EditImageScreenModel {
       if (cancelled) return;
       if (!loaded) {
         setAwaitingUpload(true);
+        setIsLoadingSession(false);
         return;
       }
       setSession(loaded);
       setShowContinuity(true);
+      setIsLoadingSession(false);
     });
 
     return () => {
@@ -502,10 +504,10 @@ export function useEditImageScreen(): EditImageScreenModel {
 
   return {
     copy,
-    continuityCopy,
     error,
     fileName: working?.name ?? session?.current.name ?? null,
     hasImage,
+    isLoadingSession,
     showContinuity: showContinuity && !awaitingUpload,
     canRestoreOriginal: Boolean(session && !session.isCurrentOriginal),
     canDownload: Boolean(working) && !isProcessing && Boolean(previewBlob),

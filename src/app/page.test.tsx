@@ -112,7 +112,7 @@ describe('home page', () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByText(copy.home.catalog.soon)).not.toBeInTheDocument();
     expect(screen.queryByText('Otimizador de Imagens')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.getAllByRole('article')).toHaveLength(3);
 
     const compressCard = screen.getByRole('link', {
       name: new RegExp(copy.home.catalog.tools['compress-image'].title, 'i'),
@@ -127,6 +127,19 @@ describe('home page', () => {
       screen.getByText(copy.home.catalog.tools['compress-image'].description),
     ).toBeInTheDocument();
 
+    const convertCard = screen.getByRole('link', {
+      name: new RegExp(copy.home.catalog.tools['convert-image'].title, 'i'),
+    });
+    expect(convertCard).toHaveAttribute('href', '/convert-image');
+    expect(
+      screen.getByRole('heading', {
+        name: copy.home.catalog.tools['convert-image'].title,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(copy.home.catalog.tools['convert-image'].description),
+    ).toBeInTheDocument();
+
     const editCard = screen.getByRole('link', {
       name: new RegExp(copy.home.catalog.tools['edit-image'].title, 'i'),
     });
@@ -135,6 +148,9 @@ describe('home page', () => {
       screen.getByRole('heading', {
         name: copy.home.catalog.tools['edit-image'].title,
       }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(copy.home.catalog.tools['edit-image'].description),
     ).toBeInTheDocument();
     expect(screen.queryByText(forbiddenTerms)).toBeNull();
   });

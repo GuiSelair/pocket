@@ -48,12 +48,25 @@ export const ptBR: Messages = {
           description:
             'Deixe fotos JPG, PNG e WebP mais leves para enviar e guardar, no mesmo formato.',
         },
+        'convert-image': {
+          title: 'Converter imagem',
+          description:
+            'Passe fotos entre JPG, PNG e WebP para usar o formato que você precisa.',
+        },
         'edit-image': {
           title: 'Editar imagem',
           description:
             'Corte, gire e redimensione fotos JPG, PNG e WebP do jeito que você precisa.',
         },
       },
+    },
+    continuity: {
+      title: 'Você já tem uma imagem salva',
+      previewAlt: 'Prévia da imagem salva',
+      fileNameLabel: 'Nome do arquivo: {name}',
+      continueCurrent: 'Continuar com a imagem atual',
+      useOriginal: 'Voltar para a imagem original',
+      chooseAnother: 'Escolher outra imagem',
     },
     compress: {
       title: 'Comprimir imagem',
@@ -84,6 +97,28 @@ export const ptBR: Messages = {
       previewAlt: 'Prévia da imagem original',
       resultAlt: 'Prévia da imagem comprimida',
     },
+    convert: {
+      title: 'Converter imagem',
+      description: 'JPG, PNG ou WebP, até 25 MB',
+      chooseImage: 'Escolher imagem',
+      replaceImage: 'Trocar imagem',
+      clearImage: 'Limpar imagem',
+      fileNameLabel: 'Nome do arquivo: {name}',
+      unsupportedFile:
+        'Esse arquivo não é uma imagem JPG, PNG ou WebP. Escolha outro arquivo.',
+      fileTooLarge: 'Essa imagem passa de 25 MB. Escolha um arquivo menor.',
+      formatLabel: 'Novo formato',
+      jpeg: 'JPG',
+      png: 'PNG',
+      webp: 'WebP',
+      qualityLabel: 'Qualidade',
+      qualityValue: '{value}%',
+      before: 'Antes',
+      after: 'Depois',
+      download: 'Download',
+      previewAlt: 'Prévia da imagem original',
+      resultAlt: 'Prévia da imagem convertida',
+    },
     edit: {
       title: 'Editar imagem',
       description: 'JPG, PNG ou WebP, até 25 MB',
@@ -112,16 +147,6 @@ export const ptBR: Messages = {
       resultAlt: 'Prévia da imagem editada',
       original: 'Ver imagem original',
       preview: 'Prévia',
-    },
-    continuity: {
-      title: 'Você já tem uma imagem neste aparelho',
-      continueCurrent: 'Continuar com a imagem atual',
-      restoreOriginal: 'Voltar para a imagem original',
-      chooseAnother: 'Escolher outra imagem',
-      previewAlt: 'Prévia da imagem salva',
-    },
-    related: {
-      title: 'Continuar com esta imagem',
     },
   },
   internalFooter: {

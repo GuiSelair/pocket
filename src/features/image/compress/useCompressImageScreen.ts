@@ -12,6 +12,7 @@ import {
 import { getMessages, type Messages } from '@/i18n';
 import { useLatestTask } from '@/lib/useLatestTask';
 
+import { useImageContinuity } from '../continuity/useImageContinuity';
 import {
   BALANCED_IMAGE_QUALITY,
   DEFAULT_IMAGE_QUALITY,
@@ -23,16 +24,11 @@ import {
 import type { CompressImageTaskPayload } from '../lib/compressImageTask';
 import {
   buildCompressedDownloadName,
+  buildStoredImageName,
   downloadBlob,
 } from '../lib/downloadFileName';
 import { formatCompressionChange, formatFileSize } from '../lib/formatFileSize';
-import {
-  acceptCurrentImage,
-  clearImageStore,
-  loadImageSession,
-  saveOriginalImage,
-  type StoredImage,
-} from '../lib/imageStore';
+import { acceptCurrentImage, type StoredImage } from '../lib/imageStore';
 import { compressImageTask } from '../lib/imageTasks';
 import { validateImageFile } from '../lib/validateImageFile';
 
@@ -42,6 +38,10 @@ export interface CompressImageScreenModel {
   fileName: string | null;
   quality: number;
   isProcessing: boolean;
+  isLoadingSession: boolean;
+  showContinuityPrompt: boolean;
+  continuityPreviewUrl: string | null;
+  continuityFileName: string | null;
   hasImage: boolean;
   originalPreviewUrl: string | null;
   resultPreviewUrl: string | null;
@@ -56,6 +56,9 @@ export interface CompressImageScreenModel {
   onHighQuality: () => void;
   onDownload: () => void;
   onClear: () => void;
+  onContinueCurrent: () => void;
+  onUseOriginal: () => void;
+  onChooseAnother: () => void;
 }
 
 const QUALITY_DEBOUNCE_MS = 1000;
@@ -82,11 +85,12 @@ function useObjectUrl(blob: Blob | null) {
 
 export function useCompressImageScreen(): CompressImageScreenModel {
   const copy = getMessages().home.compress;
+  const continuity = useImageContinuity();
   const inputQuality = useRef(DEFAULT_IMAGE_QUALITY);
   const qualityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const settledTaskInput = useRef<CompressImageTaskPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [original, setOriginal] = useState<StoredImage | null>(null);
+  const [source, setSource] = useState<StoredImage | null>(null);
   const [quality, setQuality] = useState(DEFAULT_IMAGE_QUALITY);
   const [isAwaitingResult, setIsAwaitingResult] = useState(false);
   const [taskInput, setTaskInput] = useState<CompressImageTaskPayload | null>(
@@ -107,30 +111,10 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     if (!outcome?.ok) return null;
     return new Blob([outcome.result.bytes], { type: outcome.result.type });
   }, [outcome]);
-  const originalPreviewUrl = useObjectUrl(original?.blob ?? null);
+  const originalPreviewUrl = useObjectUrl(source?.blob ?? null);
   const resultPreviewUrl = useObjectUrl(previewBlob);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    loadImageSession().then(async (session) => {
-      if (cancelled || !session) return;
-      setOriginal(session.current);
-      const bytes = await session.current.blob.arrayBuffer();
-      if (cancelled) return;
-      setTaskInput({
-        bytes,
-        type: session.current.type,
-        quality: inputQuality.current,
-      });
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const compressOriginal = useCallback(
+  const compressSource = useCallback(
     async (image: StoredImage, nextQuality: number) => {
       const bytes = await image.blob.arrayBuffer();
       setTaskInput({
@@ -150,6 +134,15 @@ export function useCompressImageScreen(): CompressImageScreenModel {
 
   useEffect(() => clearQualityTimer, [clearQualityTimer]);
 
+  const beginWithImage = useCallback(
+    async (image: StoredImage) => {
+      setSource(image);
+      setError(null);
+      await compressSource(image, inputQuality.current);
+    },
+    [compressSource],
+  );
+
   const onFileChange = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
@@ -166,12 +159,10 @@ export function useCompressImageScreen(): CompressImageScreenModel {
         return;
       }
 
-      setError(null);
-      const session = await saveOriginalImage(file);
-      setOriginal(session.original);
-      await compressOriginal(session.original, quality);
+      const image = await continuity.startFromFile(file);
+      await beginWithImage(image);
     },
-    [compressOriginal, copy.fileTooLarge, copy.unsupportedFile, quality],
+    [beginWithImage, continuity, copy.fileTooLarge, copy.unsupportedFile],
   );
 
   const onQualityChange = useCallback(
@@ -179,7 +170,7 @@ export function useCompressImageScreen(): CompressImageScreenModel {
       const clamped = clampQuality(nextQuality);
       inputQuality.current = clamped;
       setQuality(clamped);
-      if (!original) return;
+      if (!source) return;
 
       clearQualityTimer();
       const settledInput = settledTaskInput.current;
@@ -192,10 +183,10 @@ export function useCompressImageScreen(): CompressImageScreenModel {
       setIsAwaitingResult(true);
       qualityTimer.current = setTimeout(() => {
         qualityTimer.current = null;
-        void compressOriginal(original, clamped);
+        void compressSource(source, clamped);
       }, QUALITY_DEBOUNCE_MS);
     },
-    [clearQualityTimer, compressOriginal, isPending, original, taskInput],
+    [clearQualityTimer, compressSource, isPending, source, taskInput],
   );
 
   const onLighter = useCallback(() => {
@@ -210,47 +201,78 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     onQualityChange(HIGH_IMAGE_QUALITY);
   }, [onQualityChange]);
 
+  const acceptPreview = useCallback(async () => {
+    if (!previewBlob || !source) return false;
+    const originalName = continuity.session?.original.name ?? source.name;
+    await acceptCurrentImage(
+      previewBlob,
+      buildStoredImageName(originalName, previewBlob.type),
+    );
+    return true;
+  }, [continuity.session?.original.name, previewBlob, source]);
+
   const onDownload = useCallback(async () => {
-    if (!previewBlob || !original) return;
+    if (!previewBlob || !source) return;
+    const originalName = continuity.session?.original.name ?? source.name;
     downloadBlob(
       previewBlob,
-      buildCompressedDownloadName(original.name, previewBlob.type),
+      buildCompressedDownloadName(originalName, previewBlob.type),
     );
-    await acceptCurrentImage(previewBlob, original.name);
-  }, [original, previewBlob]);
+    await acceptPreview();
+  }, [acceptPreview, continuity.session?.original.name, previewBlob, source]);
 
   const onClear = useCallback(async () => {
     clearQualityTimer();
-    await clearImageStore();
-    setOriginal(null);
+    await continuity.clear();
+    setSource(null);
     setError(null);
     setQuality(DEFAULT_IMAGE_QUALITY);
     setIsAwaitingResult(false);
     inputQuality.current = DEFAULT_IMAGE_QUALITY;
     settledTaskInput.current = null;
     setTaskInput(null);
-  }, [clearQualityTimer]);
+  }, [clearQualityTimer, continuity]);
 
-  const originalSize = original?.size ?? 0;
+  const onContinueCurrent = useCallback(async () => {
+    const image = await continuity.continueCurrent();
+    if (image) await beginWithImage(image);
+  }, [beginWithImage, continuity]);
+
+  const onUseOriginal = useCallback(async () => {
+    const image = await continuity.useOriginal();
+    if (image) await beginWithImage(image);
+  }, [beginWithImage, continuity]);
+
+  const onChooseAnother = useCallback(() => {
+    continuity.chooseAnother();
+    setSource(null);
+    setTaskInput(null);
+  }, [continuity]);
+
+  const originalSize = source?.size ?? 0;
   const resultSize = previewBlob?.size ?? 0;
 
   return {
     copy,
     error,
-    fileName: original?.name ?? null,
+    fileName: source?.name ?? null,
     quality,
     isProcessing: isPending || isAwaitingResult,
-    hasImage: Boolean(original),
+    isLoadingSession: continuity.status === 'loading',
+    showContinuityPrompt: continuity.status === 'prompt',
+    continuityPreviewUrl: continuity.previewUrl,
+    continuityFileName: continuity.session?.current.name ?? null,
+    hasImage: Boolean(source),
     originalPreviewUrl,
     resultPreviewUrl,
-    originalSizeLabel: original ? formatFileSize(original.size) : null,
+    originalSizeLabel: source ? formatFileSize(source.size) : null,
     resultSizeLabel: previewBlob ? formatFileSize(previewBlob.size) : null,
     reductionLabel:
-      original && previewBlob
+      source && previewBlob
         ? formatCompressionChange(originalSize, resultSize, copy)
         : null,
     showLargerWarning: Boolean(
-      original && previewBlob && previewBlob.size > original.size,
+      source && previewBlob && previewBlob.size > source.size,
     ),
     onFileChange,
     onQualityChange,
@@ -259,5 +281,8 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     onHighQuality,
     onDownload,
     onClear,
+    onContinueCurrent,
+    onUseOriginal,
+    onChooseAnother,
   };
 }

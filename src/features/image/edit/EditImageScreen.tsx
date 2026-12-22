@@ -33,8 +33,8 @@ import {
 } from '@/components/ui/buttonStyles';
 import { plumSurfaceCss } from '@/theme/surfaces';
 
+import { ImageContinuityPrompt } from '../continuity/ImageContinuityPrompt';
 import { CROP_ASPECTS } from '../lib/cropGeometry';
-import { ImageContinuity } from '../session/ImageContinuity';
 import { ImageCropper } from './ImageCropper';
 import { useEditImageScreen } from './useEditImageScreen';
 
@@ -150,69 +150,71 @@ export function EditImageScreen() {
           {copy.description}
         </Text>
 
-        <HStack
-          data-testid="file-name-row"
-          mt="6"
-          gap="3"
-          wrap="wrap"
-          align="center"
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-            aria-label={screen.hasImage ? copy.replaceImage : copy.chooseImage}
-            onChange={screen.onFileChange}
-            style={{
-              position: 'absolute',
-              width: '1px',
-              height: '1px',
-              overflow: 'hidden',
-              clip: 'rect(0 0 0 0)',
-            }}
-          />
-          {screen.showContinuity ? null : (
-            <Button
-              type="button"
-              {...cobaltButtonProps}
-              h="11"
-              px="4"
-              onClick={handleChooseImage}
-            >
-              {screen.hasImage ? copy.replaceImage : copy.chooseImage}
-            </Button>
-          )}
-          {screen.hasImage && screen.fileName ? (
-            <Text
-              color="brand.cream"
-              minW="0"
-              maxW="100%"
-              overflowWrap="anywhere"
-            >
-              {copy.fileNameLabel.replace('{name}', '')}
-              <Text as="strong" fontWeight="bold">
-                {screen.fileName}
-              </Text>
-            </Text>
-          ) : null}
-        </HStack>
-
-        {screen.error ? (
-          <Text mt="4" color="fg.error" role="alert">
-            {screen.error}
-          </Text>
-        ) : null}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          aria-label={screen.hasImage ? copy.replaceImage : copy.chooseImage}
+          onChange={screen.onFileChange}
+          style={{
+            position: 'absolute',
+            width: '1px',
+            height: '1px',
+            overflow: 'hidden',
+            clip: 'rect(0 0 0 0)',
+          }}
+        />
 
         {screen.showContinuity ? (
-          <ImageContinuity
-            copy={screen.continuityCopy}
+          <ImageContinuityPrompt
             previewUrl={screen.continuityPreviewUrl}
             fileName={screen.fileName ?? ''}
-            onContinue={screen.onContinueCurrent}
-            onRestoreOriginal={screen.onRestoreFromContinuity}
+            onContinueCurrent={screen.onContinueCurrent}
+            onUseOriginal={screen.onRestoreFromContinuity}
             onChooseAnother={handleChooseAnother}
           />
         ) : null}
+
+        {screen.isLoadingSession || screen.showContinuity ? null : (
+          <>
+            <HStack
+              data-testid="file-name-row"
+              mt="6"
+              gap="3"
+              wrap="wrap"
+              align="center"
+            >
+              <Button
+                type="button"
+                {...cobaltButtonProps}
+                h="11"
+                px="4"
+                onClick={handleChooseImage}
+              >
+                {screen.hasImage ? copy.replaceImage : copy.chooseImage}
+              </Button>
+              {screen.hasImage && screen.fileName ? (
+                <Text
+                  color="brand.cream"
+                  minW="0"
+                  maxW="100%"
+                  overflowWrap="anywhere"
+                >
+                  {copy.fileNameLabel.replace('{name}', '')}
+                  <Text as="strong" fontWeight="bold">
+                    {screen.fileName}
+                  </Text>
+                </Text>
+              ) : null}
+            </HStack>
+
+            {screen.error ? (
+              <Text mt="4" color="fg.error" role="alert">
+                {screen.error}
+              </Text>
+            ) : null}
+          </>
+        )}
 
         {screen.hasImage ? (
           <Grid
