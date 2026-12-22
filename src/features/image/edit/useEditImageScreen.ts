@@ -10,7 +10,14 @@ import {
 } from 'react';
 
 import { getMessages, type Messages } from '@/i18n';
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolRun,
+  type ToolRunDetails,
+} from '@/lib/analytics';
 import { useLatestTask } from '@/lib/useLatestTask';
+import { useTrackTaskError } from '@/lib/useTrackTaskError';
 
 import {
   buildColorMatrix,
@@ -47,6 +54,7 @@ import {
   type StoredImage,
 } from '../lib/imageStore';
 import { editImageTask } from '../lib/imageTasks';
+import { listEditOperations } from '../lib/listEditOperations';
 import {
   exceedsResizeLimit,
   MAX_RESIZE_DIMENSION,
@@ -156,6 +164,7 @@ async function runEditTask(payload: EditImageTaskPayload) {
 
 function useEditedBlob(payload: EditImageTaskPayload | null) {
   const { outcome, isPending } = useLatestTask(runEditTask, payload);
+  useTrackTaskError(outcome, isPending);
 
   const blob = useMemo(() => {
     if (!outcome?.ok) return null;
@@ -163,6 +172,10 @@ function useEditedBlob(payload: EditImageTaskPayload | null) {
   }, [outcome]);
 
   return { blob, isPending };
+}
+
+function trackEditRun(action: ToolRunDetails['action'], image: StoredImage) {
+  trackToolRun({ action, inputType: image.type, inputBytes: image.size });
 }
 
 function buildPreviewFilter(color: ColorSettings) {
@@ -439,6 +452,7 @@ export function useEditImageScreen(): EditImageScreenModel {
 
       const validation = await validateImageFile(file);
       if (!validation.ok) {
+        trackToolError(validation.reason);
         setError(
           validation.reason === 'too-large'
             ? copy.fileTooLarge
@@ -450,13 +464,16 @@ export function useEditImageScreen(): EditImageScreenModel {
       setError(null);
       const nextSession = await saveOriginalImage(file);
       await openEditor(nextSession.original, nextSession);
+      trackEditRun('upload', nextSession.original);
     },
     [copy.fileTooLarge, copy.unsupportedFile, openEditor],
   );
 
   const onContinueCurrent = useCallback(() => {
     if (!session) return;
-    void openEditor(session.current, session);
+    void openEditor(session.current, session).then(() => {
+      trackEditRun('continue_current', session.current);
+    });
   }, [openEditor, session]);
 
   const onRestoreFromContinuity = useCallback(async () => {
@@ -465,6 +482,7 @@ export function useEditImageScreen(): EditImageScreenModel {
       ? session
       : await revertToOriginalImage();
     await openEditor(nextSession.original, nextSession);
+    trackEditRun('use_original', nextSession.original);
   }, [openEditor, session]);
 
   const onChooseAnother = useCallback(() => {
@@ -601,11 +619,41 @@ export function useEditImageScreen(): EditImageScreenModel {
     if (!working) return;
     const blob = acceptedBlob ?? working.blob;
     downloadBlob(blob, buildEditedDownloadName(working.name, blob.type));
+    trackToolDownload({
+      inputType: working.type,
+      inputBytes: working.size,
+      outputType: blob.type,
+      outputBytes: blob.size,
+      editOps: listEditOperations(
+        {
+          rotation,
+          flipHorizontal,
+          flipVertical,
+          crop,
+          width,
+          height,
+          color: settledColor,
+        },
+        croppedSize(imageWidth, imageHeight, rotation, crop),
+      ),
+    });
     if (acceptedBlob) {
       const nextSession = await acceptCurrentImage(acceptedBlob, working.name);
       setSession(nextSession);
     }
-  }, [acceptedBlob, working]);
+  }, [
+    acceptedBlob,
+    crop,
+    flipHorizontal,
+    flipVertical,
+    height,
+    imageHeight,
+    imageWidth,
+    rotation,
+    settledColor,
+    width,
+    working,
+  ]);
 
   const onClear = useCallback(async () => {
     clearPreviewTimer();

@@ -10,7 +10,13 @@ import {
 } from 'react';
 
 import { getMessages, type Messages } from '@/i18n';
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolRun,
+} from '@/lib/analytics';
 import { useLatestTask } from '@/lib/useLatestTask';
+import { useTrackTaskError } from '@/lib/useTrackTaskError';
 
 import { useImageContinuity } from '../continuity/useImageContinuity';
 import {
@@ -98,6 +104,7 @@ export function useCompressImageScreen(): CompressImageScreenModel {
   );
 
   const { outcome, isPending } = useLatestTask(runCompressTask, taskInput);
+  useTrackTaskError(outcome, isPending);
 
   useEffect(() => {
     if (!taskInput || isPending || !outcome) return;
@@ -151,6 +158,7 @@ export function useCompressImageScreen(): CompressImageScreenModel {
 
       const validation = await validateImageFile(file);
       if (!validation.ok) {
+        trackToolError(validation.reason);
         setError(
           validation.reason === 'too-large'
             ? copy.fileTooLarge
@@ -160,6 +168,11 @@ export function useCompressImageScreen(): CompressImageScreenModel {
       }
 
       const image = await continuity.startFromFile(file);
+      trackToolRun({
+        action: 'upload',
+        inputType: image.type,
+        inputBytes: image.size,
+      });
       await beginWithImage(image);
     },
     [beginWithImage, continuity, copy.fileTooLarge, copy.unsupportedFile],
@@ -218,6 +231,13 @@ export function useCompressImageScreen(): CompressImageScreenModel {
       previewBlob,
       buildCompressedDownloadName(originalName, previewBlob.type),
     );
+    trackToolDownload({
+      inputType: source.type,
+      inputBytes: source.size,
+      outputType: previewBlob.type,
+      outputBytes: previewBlob.size,
+      quality: settledTaskInput.current?.quality,
+    });
     await acceptPreview();
   }, [acceptPreview, continuity.session?.original.name, previewBlob, source]);
 
@@ -235,12 +255,24 @@ export function useCompressImageScreen(): CompressImageScreenModel {
 
   const onContinueCurrent = useCallback(async () => {
     const image = await continuity.continueCurrent();
-    if (image) await beginWithImage(image);
+    if (!image) return;
+    trackToolRun({
+      action: 'continue_current',
+      inputType: image.type,
+      inputBytes: image.size,
+    });
+    await beginWithImage(image);
   }, [beginWithImage, continuity]);
 
   const onUseOriginal = useCallback(async () => {
     const image = await continuity.useOriginal();
-    if (image) await beginWithImage(image);
+    if (!image) return;
+    trackToolRun({
+      action: 'use_original',
+      inputType: image.type,
+      inputBytes: image.size,
+    });
+    await beginWithImage(image);
   }, [beginWithImage, continuity]);
 
   const onChooseAnother = useCallback(() => {

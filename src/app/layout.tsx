@@ -4,10 +4,17 @@ import {
   JetBrains_Mono,
   Pixelify_Sans,
 } from 'next/font/google';
+import Script from 'next/script';
 
+import { AnalyticsRouteListener } from '@/components/analytics/AnalyticsRouteListener';
 import { AppFrame } from '@/components/layout/AppFrame';
 import { siteConfig } from '@/config/site';
 import { defaultLocale } from '@/i18n';
+import {
+  getMeasurementId,
+  googleAnalyticsInitSnippet,
+  googleAnalyticsScriptSrc,
+} from '@/lib/analytics';
 
 const brandFont = Pixelify_Sans({
   variable: '--font-brand',
@@ -38,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     sansFont.variable,
     monoFont.variable,
   ].join(' ');
+  const measurementId = getMeasurementId();
 
   return (
     <html
@@ -48,6 +56,19 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     >
       <body>
         <AppFrame>{children}</AppFrame>
+        {measurementId && (
+          <>
+            <Script id="google-analytics-init" strategy="beforeInteractive">
+              {googleAnalyticsInitSnippet(measurementId)}
+            </Script>
+            <Script
+              id="google-analytics"
+              strategy="afterInteractive"
+              src={googleAnalyticsScriptSrc(measurementId)}
+            />
+            <AnalyticsRouteListener />
+          </>
+        )}
       </body>
     </html>
   );
