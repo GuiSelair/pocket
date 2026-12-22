@@ -90,6 +90,34 @@ export interface Messages {
       previewAlt: string;
       resultAlt: string;
     };
+    edit: {
+      title: string;
+      description: string;
+      chooseImage: string;
+      replaceImage: string;
+      clearImage: string;
+      fileNameLabel: string;
+      unsupportedFile: string;
+      fileTooLarge: string;
+      cropLabel: string;
+      cropFree: string;
+      rotateLeft: string;
+      rotateRight: string;
+      flipHorizontal: string;
+      flipVertical: string;
+      resizeLabel: string;
+      widthLabel: string;
+      heightLabel: string;
+      lockRatio: string;
+      unlockRatio: string;
+      resizeTooLarge: string;
+      restoreOriginal: string;
+      download: string;
+      previewAlt: string;
+      resultAlt: string;
+      original: string;
+      preview: string;
+    };
   };
   internalFooter: {
     github: string;

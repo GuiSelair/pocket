@@ -31,6 +31,7 @@ describe('i18n', () => {
     expect(copy.home.catalog.tools['convert-image'].title).toBe(
       'Converter imagem',
     );
+    expect(copy.home.catalog.tools['edit-image'].title).toBe('Editar imagem');
     expect(copy.header.homeLabel).toBe('pocket, página inicial');
     expect(copy.header.brandName).toBe('pocket');
   });

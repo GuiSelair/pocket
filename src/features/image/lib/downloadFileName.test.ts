@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCompressedDownloadName,
   buildConvertedDownloadName,
+  buildEditedDownloadName,
   buildStoredImageName,
 } from './downloadFileName';
 
@@ -30,6 +31,18 @@ describe('buildConvertedDownloadName', () => {
     expect(jpeg).toMatch(/^logo-convert-[0-9a-f]+\.jpg$/);
     expect(png).toMatch(/^foto-convert-[0-9a-f]+\.png$/);
     expect(webp).toMatch(/^capa-convert-[0-9a-f]+\.webp$/);
+  });
+});
+
+describe('buildEditedDownloadName', () => {
+  it('adds an edit suffix and keeps the original extension', () => {
+    const jpeg = buildEditedDownloadName('foto.jpg', 'image/jpeg');
+    const png = buildEditedDownloadName('logo.png', 'image/png');
+    const webp = buildEditedDownloadName('capa.webp', 'image/webp');
+
+    expect(jpeg).toMatch(/^foto-edit-[0-9a-f]+\.jpg$/);
+    expect(png).toMatch(/^logo-edit-[0-9a-f]+\.png$/);
+    expect(webp).toMatch(/^capa-edit-[0-9a-f]+\.webp$/);
   });
 });
 

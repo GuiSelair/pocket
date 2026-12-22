@@ -23,6 +23,9 @@ class TestOffscreenCanvas {
       fillStyle: '',
       fillRect() {},
       drawImage() {},
+      translate() {},
+      rotate() {},
+      scale() {},
     };
   }
 

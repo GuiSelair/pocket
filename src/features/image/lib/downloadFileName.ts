@@ -34,6 +34,11 @@ export function buildConvertedDownloadName(fileName: string, type: string) {
   return `${baseName(fileName)}-convert-${randomSuffix()}.${extension}`;
 }
 
+export function buildEditedDownloadName(fileName: string, type: string) {
+  const extension = EXTENSION_BY_TYPE[type] ?? 'jpg';
+  return `${baseName(fileName)}-edit-${randomSuffix()}.${extension}`;
+}
+
 export function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

@@ -53,6 +53,11 @@ export const ptBR: Messages = {
           description:
             'Passe fotos entre JPG, PNG e WebP para usar o formato que você precisa.',
         },
+        'edit-image': {
+          title: 'Editar imagem',
+          description:
+            'Corte, gire e redimensione fotos JPG, PNG e WebP do jeito que você precisa.',
+        },
       },
     },
     continuity: {
@@ -113,6 +118,35 @@ export const ptBR: Messages = {
       download: 'Download',
       previewAlt: 'Prévia da imagem original',
       resultAlt: 'Prévia da imagem convertida',
+    },
+    edit: {
+      title: 'Editar imagem',
+      description: 'JPG, PNG ou WebP, até 25 MB',
+      chooseImage: 'Escolher imagem',
+      replaceImage: 'Trocar imagem',
+      clearImage: 'Limpar imagem',
+      fileNameLabel: 'Nome do arquivo: {name}',
+      unsupportedFile:
+        'Esse arquivo não é uma imagem JPG, PNG ou WebP. Escolha outro arquivo.',
+      fileTooLarge: 'Essa imagem passa de 25 MB. Escolha um arquivo menor.',
+      cropLabel: 'Cortar',
+      cropFree: 'Livre',
+      rotateLeft: 'Girar para a esquerda',
+      rotateRight: 'Girar para a direita',
+      flipHorizontal: 'Espelhar na horizontal',
+      flipVertical: 'Espelhar na vertical',
+      resizeLabel: 'Redimensionar',
+      widthLabel: 'Largura',
+      heightLabel: 'Altura',
+      lockRatio: 'Manter proporção',
+      unlockRatio: 'Liberar proporção',
+      resizeTooLarge: 'Use no máximo 4096 px de largura ou altura.',
+      restoreOriginal: 'Voltar para a imagem original',
+      download: 'Download',
+      previewAlt: 'Prévia da imagem atual',
+      resultAlt: 'Prévia da imagem editada',
+      original: 'Ver imagem original',
+      preview: 'Prévia',
     },
   },
   internalFooter: {

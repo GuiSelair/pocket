@@ -29,6 +29,7 @@ describe('internal header', () => {
     expect(surfaceFromPath('/')).toBe('home');
     expect(surfaceFromPath('/compress-image')).toBe('internal');
     expect(surfaceFromPath('/convert-image')).toBe('internal');
+    expect(surfaceFromPath('/edit-image')).toBe('internal');
   });
 
   it('shows the hero pocket logo and the pocket name as a home link', () => {
@@ -112,5 +113,10 @@ describe('internal header', () => {
         name: copy.home.catalog.tools['convert-image'].title,
       }),
     ).toHaveAttribute('href', '/convert-image');
+    expect(
+      within(menu).getByRole('link', {
+        name: copy.home.catalog.tools['edit-image'].title,
+      }),
+    ).toHaveAttribute('href', '/edit-image');
   });
 });
