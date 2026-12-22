@@ -35,6 +35,7 @@ import { plumSurfaceCss } from '@/theme/surfaces';
 
 import { ImageContinuityPrompt } from '../continuity/ImageContinuityPrompt';
 import { CROP_ASPECTS } from '../lib/cropGeometry';
+import { ColorPanel } from './ColorPanel';
 import { ImageCropper } from './ImageCropper';
 import { useEditImageScreen } from './useEditImageScreen';
 
@@ -75,10 +76,12 @@ function PreviewFrame({
   testId,
   src,
   alt,
+  filter,
 }: {
   testId: string;
   src: string | null;
   alt: string;
+  filter?: { id: string; values: string } | null;
 }) {
   return (
     <Box
@@ -93,6 +96,13 @@ function PreviewFrame({
       justifyContent="center"
       flexShrink={0}
     >
+      {filter ? (
+        <svg width="0" height="0" aria-hidden="true" focusable="false">
+          <filter id={filter.id} colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values={filter.values} />
+          </filter>
+        </svg>
+      ) : null}
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -105,6 +115,7 @@ function PreviewFrame({
             width: 'auto',
             height: 'auto',
             objectFit: 'contain',
+            filter: filter ? `url(#${filter.id})` : undefined,
           }}
         />
       ) : null}
@@ -239,6 +250,7 @@ export function EditImageScreen() {
               <Tabs.List>
                 <Tabs.Trigger value="crop">{copy.cropLabel}</Tabs.Trigger>
                 <Tabs.Trigger value="resize">{copy.resizeLabel}</Tabs.Trigger>
+                <Tabs.Trigger value="color">{copy.colorLabel}</Tabs.Trigger>
               </Tabs.List>
               <Tabs.Content value="crop" pt="4">
                 <HStack gap="2" wrap="wrap">
@@ -372,6 +384,17 @@ export function EditImageScreen() {
                   </Text>
                 ) : null}
               </Tabs.Content>
+              <Tabs.Content value="color" pt="4">
+                <ColorPanel
+                  copy={copy}
+                  color={screen.color}
+                  canApply={screen.canApplyColor}
+                  onAdjustmentChange={screen.onAdjustmentChange}
+                  onFilterChange={screen.onFilterChange}
+                  onResetAdjustments={screen.onResetAdjustments}
+                  onApply={screen.onApplyColor}
+                />
+              </Tabs.Content>
             </Tabs.Root>
 
             <Box order={{ base: 1, lg: 2 }}>
@@ -432,6 +455,7 @@ export function EditImageScreen() {
                     testId="edit-preview"
                     src={screen.resultPreviewUrl}
                     alt={copy.resultAlt}
+                    filter={screen.previewFilter}
                   />
                   {screen.resultSizeLabel ? (
                     <Text mt="3" color="plum.200">
