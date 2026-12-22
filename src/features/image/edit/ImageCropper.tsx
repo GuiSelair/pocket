@@ -133,7 +133,7 @@ export function ImageCropper({
       data-testid="crop-stage"
       position="relative"
       w="100%"
-      minH="280px"
+      h="320px"
       overflow="hidden"
       display="flex"
       alignItems="center"
@@ -174,6 +174,7 @@ export function ImageCropper({
           borderWidth="2px"
           borderColor="cobalt.300"
           cursor="move"
+          boxShadow="0 0 0 9999px rgba(8, 6, 16, 0.55)"
           onPointerDown={(event) => handlePointerDown(event, 'move')}
         >
           {HANDLES.map((handle) => (
@@ -184,12 +185,31 @@ export function ImageCropper({
               cursor={HANDLE_CURSOR[handle]}
               {...handleHitArea(handle)}
               onPointerDown={(event) => handlePointerDown(event, handle)}
-            />
+            >
+              {isCornerHandle(handle) ? (
+                <Box
+                  data-testid={`crop-handle-mark-${handle}`}
+                  position="absolute"
+                  top="50%"
+                  left="50%"
+                  w="10px"
+                  h="10px"
+                  bg="brand.cream"
+                  borderWidth="1px"
+                  borderColor="cobalt.400"
+                  transform="translate(-50%, -50%)"
+                />
+              ) : null}
+            </Box>
           ))}
         </Box>
       </Box>
     </Box>
   );
+}
+
+function isCornerHandle(handle: CropHandle) {
+  return handle.length === 2;
 }
 
 function handleHitArea(handle: CropHandle) {

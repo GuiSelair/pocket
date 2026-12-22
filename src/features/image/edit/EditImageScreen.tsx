@@ -227,7 +227,12 @@ export function EditImageScreen() {
             gap="6"
             alignItems="start"
           >
-            <Tabs.Root defaultValue="crop" variant="enclosed" fitted>
+            <Tabs.Root
+              defaultValue="crop"
+              variant="enclosed"
+              fitted
+              order={{ base: 2, lg: 1 }}
+            >
               <Tabs.List>
                 <Tabs.Trigger value="crop">{copy.cropLabel}</Tabs.Trigger>
                 <Tabs.Trigger value="resize">{copy.resizeLabel}</Tabs.Trigger>
@@ -337,9 +342,7 @@ export function EditImageScreen() {
                         {...(screen.lockRatio
                           ? cobaltButtonProps
                           : outlineButtonProps)}
-                        aria-label={
-                          screen.lockRatio ? copy.lockRatio : copy.unlockRatio
-                        }
+                        aria-label={copy.lockRatio}
                         aria-pressed={screen.lockRatio}
                         onClick={screen.onToggleLock}
                         px="3"
@@ -368,7 +371,7 @@ export function EditImageScreen() {
               </Tabs.Content>
             </Tabs.Root>
 
-            <Box>
+            <Box order={{ base: 1, lg: 2 }}>
               <HStack data-testid="preview-actions" gap="3" wrap="wrap" mb="4">
                 <Button
                   type="button"

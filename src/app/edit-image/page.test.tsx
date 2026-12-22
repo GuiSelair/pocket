@@ -188,6 +188,8 @@ describe('edit image page', () => {
     expect(screen.getByTestId('crop-handle-ne')).toHaveStyle({
       cursor: 'nesw-resize',
     });
+    expect(screen.getByTestId('crop-handle-mark-se')).toBeInTheDocument();
+    expect(screen.getByTestId('crop-stage')).toHaveStyle({ height: '320px' });
   });
 
   it('rotates and mirrors the image in preview', async () => {
