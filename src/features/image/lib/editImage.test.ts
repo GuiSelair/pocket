@@ -16,6 +16,25 @@ describe('editImage', () => {
     vi.restoreAllMocks();
   });
 
+  it('keeps the original file when nothing was changed', async () => {
+    mockBitmap(400, 200);
+    const source = createTestImageFile('png', { size: 188000 });
+    const result = await editImage({
+      blob: source,
+      operations: {
+        rotation: 0,
+        flipHorizontal: false,
+        flipVertical: false,
+        crop: { x: 0, y: 0, width: 1, height: 1 },
+        width: 400,
+        height: 200,
+      },
+    });
+
+    expect(result).toBe(source);
+    expect(result.size).toBe(188000);
+  });
+
   it('keeps the original format after a geometry edit', async () => {
     mockBitmap(400, 200);
     const result = await editImage({

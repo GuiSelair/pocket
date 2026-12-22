@@ -24,6 +24,7 @@ import {
   LockOpen,
   RotateCcw,
   RotateCw,
+  Trash2,
 } from 'lucide-react';
 
 import {
@@ -372,7 +373,13 @@ export function EditImageScreen() {
             </Tabs.Root>
 
             <Box order={{ base: 1, lg: 2 }}>
-              <HStack data-testid="preview-actions" gap="3" wrap="wrap" mb="4">
+              <HStack
+                data-testid="preview-actions"
+                gap="3"
+                wrap="wrap"
+                mb="4"
+                justify="flex-end"
+              >
                 <Button
                   type="button"
                   {...cobaltButtonProps}
@@ -381,13 +388,9 @@ export function EditImageScreen() {
                 >
                   {copy.download}
                 </Button>
-                <Button
-                  type="button"
-                  {...outlineButtonProps}
-                  onClick={screen.onClear}
-                >
-                  {copy.clearImage}
-                </Button>
+                <IconAction label={copy.clearImage} onClick={screen.onClear}>
+                  <Trash2 size={18} aria-hidden="true" />
+                </IconAction>
               </HStack>
 
               {screen.isProcessing && !screen.resultPreviewUrl ? (

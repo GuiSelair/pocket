@@ -453,5 +453,28 @@ describe('edit image page', () => {
     });
     expect(download.parentElement).toBe(clear.parentElement);
     expect(screen.getByTestId('preview-actions')).toContainElement(download);
+    expect(screen.getByTestId('preview-actions')).toHaveStyle({
+      justifyContent: 'flex-end',
+    });
+    expect(
+      screen.getByRole('button', { name: copy.home.edit.original }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the original file size in the preview when nothing was edited', async () => {
+    await uploadAndOpenEditor(
+      createTestImageFile('png', { name: 'arte.png', size: 188000 }),
+    );
+
+    expect(await screen.findAllByText('184 KB')).toHaveLength(2);
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.edit.original }),
+    );
+    expect(screen.getByTestId('preview-preview-card')).toHaveTextContent(
+      '184 KB',
+    );
+    expect(screen.getByTestId('current-preview-card')).toHaveTextContent(
+      '184 KB',
+    );
   });
 });

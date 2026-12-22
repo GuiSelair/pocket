@@ -110,7 +110,7 @@ export const ptBR: Messages = {
       download: 'Download',
       previewAlt: 'Prévia da imagem atual',
       resultAlt: 'Prévia da imagem editada',
-      original: 'Imagem original',
+      original: 'Ver imagem original',
       preview: 'Prévia',
     },
     continuity: {

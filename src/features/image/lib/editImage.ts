@@ -99,12 +99,34 @@ function getContext(canvas: OffscreenCanvas | HTMLCanvasElement): Canvas2D {
   return context as Canvas2D;
 }
 
+export function isUnchangedEdit(
+  operations: EditOperations,
+  width: number,
+  height: number,
+) {
+  return (
+    operations.rotation === 0 &&
+    !operations.flipHorizontal &&
+    !operations.flipVertical &&
+    operations.crop.x === 0 &&
+    operations.crop.y === 0 &&
+    operations.crop.width === 1 &&
+    operations.crop.height === 1 &&
+    operations.width === width &&
+    operations.height === height
+  );
+}
+
 export async function editImage({
   blob,
   operations,
 }: EditImageInput): Promise<Blob> {
   const bitmap = await createImageBitmap(blob);
   try {
+    if (isUnchangedEdit(operations, bitmap.width, bitmap.height)) {
+      return blob;
+    }
+
     const type = mimeFromType(blob.type);
     const oriented = orientedSize(
       bitmap.width,
@@ -168,6 +190,10 @@ export async function orientImage(
   flipHorizontal: boolean,
   flipVertical: boolean,
 ) {
+  if (rotation === 0 && !flipHorizontal && !flipVertical) {
+    return blob;
+  }
+
   const size = await readImageSize(blob);
   const oriented =
     rotation === 90 || rotation === 270
