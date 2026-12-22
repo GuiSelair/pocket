@@ -81,17 +81,12 @@ export interface Messages {
       heightLabel: string;
       lockRatio: string;
       unlockRatio: string;
-      presetInstagram: string;
-      presetStories: string;
-      presetYoutube: string;
-      presetFullHd: string;
-      presetWeb: string;
-      apply: string;
+      resizeTooLarge: string;
       restoreOriginal: string;
       download: string;
       previewAlt: string;
       resultAlt: string;
-      current: string;
+      original: string;
       preview: string;
     };
     continuity: {

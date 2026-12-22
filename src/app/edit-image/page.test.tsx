@@ -13,7 +13,6 @@ import {
 } from '@/features/image/lib/imageStore';
 import { MAX_IMAGE_BYTES } from '@/features/image/lib/validateImageFile';
 import { getMessages } from '@/i18n';
-import { catalogTools, getReadyCatalogTools } from '@/tools/registry';
 
 const copy = getMessages();
 const forbiddenTerms =
@@ -38,7 +37,7 @@ async function uploadAndOpenEditor(
   renderEditPage();
   await screen.findByLabelText(copy.home.edit.chooseImage);
   await chooseImage(file);
-  await screen.findByRole('button', { name: copy.home.edit.apply });
+  await screen.findByRole('tab', { name: copy.home.edit.cropLabel });
   await screen.findByTestId('edit-preview');
 }
 
@@ -112,6 +111,27 @@ describe('edit image page', () => {
     );
   });
 
+  it('separates crop and resize into tabs and keeps preview visible', async () => {
+    await uploadAndOpenEditor();
+
+    expect(
+      screen.getByRole('tab', { name: copy.home.edit.cropLabel }),
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(
+      screen.getByRole('tab', { name: copy.home.edit.resizeLabel }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('edit-preview')).toBeInTheDocument();
+    expect(screen.queryByText('Aplicar')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', {
+        name: copy.home.catalog.tools['compress-image'].title,
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Post Instagram 1080×1080'),
+    ).not.toBeInTheDocument();
+  });
+
   it('offers free crop and the ready ratios', async () => {
     await uploadAndOpenEditor();
 
@@ -135,11 +155,11 @@ describe('edit image page', () => {
       clientX: 200,
       clientY: 100,
     });
-    fireEvent.pointerMove(screen.getByTestId('crop-stage'), {
+    fireEvent.pointerMove(window, {
       clientX: 120,
       clientY: 80,
     });
-    fireEvent.pointerUp(screen.getByTestId('crop-stage'));
+    fireEvent.pointerUp(window);
 
     const freeWidth = Number(
       screen.getByTestId('crop-box').getAttribute('data-crop-width'),
@@ -150,6 +170,24 @@ describe('edit image page', () => {
     expect(freeWidth).toBeLessThan(1);
     expect(freeHeight).toBeLessThan(1);
     expect((freeWidth * 400) / (freeHeight * 200)).not.toBeCloseTo(1, 2);
+  });
+
+  it('uses resize cursors on crop edges and a move cursor inside', async () => {
+    await uploadAndOpenEditor();
+
+    expect(screen.getByTestId('crop-box')).toHaveStyle({ cursor: 'move' });
+    expect(screen.getByTestId('crop-handle-e')).toHaveStyle({
+      cursor: 'ew-resize',
+    });
+    expect(screen.getByTestId('crop-handle-n')).toHaveStyle({
+      cursor: 'ns-resize',
+    });
+    expect(screen.getByTestId('crop-handle-se')).toHaveStyle({
+      cursor: 'nwse-resize',
+    });
+    expect(screen.getByTestId('crop-handle-ne')).toHaveStyle({
+      cursor: 'nesw-resize',
+    });
   });
 
   it('rotates and mirrors the image in preview', async () => {
@@ -190,10 +228,14 @@ describe('edit image page', () => {
     );
   });
 
-  it('resizes with pixel inputs, a proportion lock and the five presets', async () => {
+  it('resizes with pixel inputs and a proportion lock', async () => {
     await uploadAndOpenEditor();
 
-    const width = screen.getByLabelText(copy.home.edit.widthLabel);
+    fireEvent.click(
+      screen.getByRole('tab', { name: copy.home.edit.resizeLabel }),
+    );
+
+    const width = await screen.findByLabelText(copy.home.edit.widthLabel);
     const height = screen.getByLabelText(copy.home.edit.heightLabel);
     expect(width).toHaveValue(400);
     expect(height).toHaveValue(200);
@@ -207,38 +249,40 @@ describe('edit image page', () => {
     fireEvent.change(width, { target: { value: '180' } });
     expect(height).toHaveValue(100);
 
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.edit.presetWeb }),
+    fireEvent.change(width, { target: { value: '9000' } });
+    expect(width).toHaveValue(4096);
+    expect(height).toHaveValue(100);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      copy.home.edit.resizeTooLarge,
     );
-    expect(width).toHaveValue(800);
-    expect(height).toHaveValue(400);
 
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.edit.presetInstagram }),
-    );
-    expect(width).toHaveValue(1080);
-    expect(height).toHaveValue(1080);
-
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.edit.presetStories }),
-    );
-    expect(width).toHaveValue(1080);
-    expect(height).toHaveValue(1920);
-
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.edit.presetYoutube }),
-    );
-    expect(width).toHaveValue(1280);
-    expect(height).toHaveValue(720);
-
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.edit.presetFullHd }),
-    );
-    expect(width).toHaveValue(1920);
-    expect(height).toHaveValue(1080);
+    fireEvent.change(width, { target: { value: '' } });
+    expect(width).toHaveValue(null);
+    fireEvent.change(width, { target: { value: '300' } });
+    expect(width).toHaveValue(300);
+    expect(height).toHaveValue(100);
   });
 
-  it('saves edits only after Aplicar and discards an unapplied draft', async () => {
+  it('debounces preview processing after an edit action', async () => {
+    await uploadAndOpenEditor();
+    await screen.findByTestId('edit-preview');
+
+    vi.useFakeTimers();
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.edit.rotateRight }),
+    );
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+    expect(screen.getByTestId('edit-preview')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(399);
+    expect(screen.getByTestId('preview-skeleton')).toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(1);
+    vi.useRealTimers();
+    expect(await screen.findByTestId('edit-preview')).toBeInTheDocument();
+  });
+
+  it('keeps drafts out of storage until download', async () => {
     await uploadAndOpenEditor();
 
     fireEvent.click(
@@ -250,18 +294,20 @@ describe('edit image page', () => {
       expect(session?.current.size).toBe(2000);
     });
 
-    const apply = screen.getByRole('button', { name: copy.home.edit.apply });
-    await waitFor(() => expect(apply).toBeEnabled());
-    fireEvent.click(apply);
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    const download = screen.getByRole('button', {
+      name: copy.home.edit.download,
+    });
+    await waitFor(() => expect(download).toBeEnabled());
+    fireEvent.click(download);
+
     await waitFor(async () => {
       const session = await loadImageSession();
       expect(session?.isCurrentOriginal).toBe(false);
     });
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: copy.home.edit.apply }),
-      ).toBeDisabled(),
-    );
+    expect(click).toHaveBeenCalled();
 
     fireEvent.click(
       screen.getByRole('button', { name: copy.home.edit.rotateLeft }),
@@ -294,7 +340,7 @@ describe('edit image page', () => {
         name: copy.home.continuity.continueCurrent,
       }),
     );
-    await screen.findByRole('button', { name: copy.home.edit.apply });
+    await screen.findByRole('tab', { name: copy.home.edit.cropLabel });
 
     fireEvent.click(
       await screen.findByRole('button', {
@@ -344,7 +390,7 @@ describe('edit image page', () => {
       }),
     );
     expect(
-      await screen.findByRole('button', { name: copy.home.edit.apply }),
+      await screen.findByRole('tab', { name: copy.home.edit.cropLabel }),
     ).toBeInTheDocument();
     expect(await screen.findByText('capa.webp')).toBeInTheDocument();
     const session = await loadImageSession();
@@ -367,7 +413,7 @@ describe('edit image page', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('downloads with a random suffix after an applied edit', async () => {
+  it('downloads with a random suffix', async () => {
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => {});
@@ -376,40 +422,15 @@ describe('edit image page', () => {
     fireEvent.click(
       screen.getByRole('button', { name: copy.home.edit.rotateRight }),
     );
-    const apply = screen.getByRole('button', { name: copy.home.edit.apply });
-    await waitFor(() => expect(apply).toBeEnabled());
-    fireEvent.click(apply);
-    await waitFor(async () => {
-      const session = await loadImageSession();
-      expect(session?.isCurrentOriginal).toBe(false);
-    });
     const download = await screen.findByRole('button', {
       name: copy.home.edit.download,
     });
+    await waitFor(() => expect(download).toBeEnabled());
     fireEvent.click(download);
 
     await waitFor(() => expect(click).toHaveBeenCalled());
     const link = click.mock.instances[0] as HTMLAnchorElement;
     expect(link.download).toMatch(/^foto-edit-[0-9a-f]+\.jpg$/);
-  });
-
-  it('offers shortcuts to the other active image tools', async () => {
-    await uploadAndOpenEditor();
-
-    const related = getReadyCatalogTools(catalogTools).filter(
-      (tool) => tool.href !== '/edit-image',
-    );
-    expect(related.length).toBeGreaterThan(0);
-    for (const tool of related) {
-      expect(
-        screen.getByRole('link', {
-          name: copy.home.catalog.tools[tool.id].title,
-        }),
-      ).toHaveAttribute('href', tool.href);
-    }
-    expect(
-      screen.queryByRole('link', { name: copy.home.edit.title }),
-    ).not.toBeInTheDocument();
   });
 
   it('shows the file name beside replace and clear beside download', async () => {
@@ -429,5 +450,6 @@ describe('edit image page', () => {
       name: copy.home.edit.clearImage,
     });
     expect(download.parentElement).toBe(clear.parentElement);
+    expect(screen.getByTestId('preview-actions')).toContainElement(download);
   });
 });

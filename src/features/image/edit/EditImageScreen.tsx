@@ -4,15 +4,27 @@ import { useRef, type ReactNode } from 'react';
 import {
   Box,
   Button,
+  Collapsible,
   Container,
   Field,
   Grid,
   Heading,
   HStack,
   Input,
+  Portal,
   Skeleton,
+  Tabs,
   Text,
+  Tooltip,
 } from '@chakra-ui/react';
+import {
+  FlipHorizontal,
+  FlipVertical,
+  Lock,
+  LockOpen,
+  RotateCcw,
+  RotateCw,
+} from 'lucide-react';
 
 import {
   cobaltButtonProps,
@@ -22,46 +34,39 @@ import { plumSurfaceCss } from '@/theme/surfaces';
 
 import { CROP_ASPECTS } from '../lib/cropGeometry';
 import { ImageContinuity } from '../session/ImageContinuity';
-import { ImageToolLinks } from '../session/ImageToolLinks';
 import { ImageCropper } from './ImageCropper';
 import { useEditImageScreen } from './useEditImageScreen';
 
-const PREVIEW_CARD_HEIGHT = '360px';
-const PREVIEW_FRAME_HEIGHT = '260px';
+const PREVIEW_FRAME_HEIGHT = '320px';
 
-function PreviewCard({
-  testId,
-  title,
+function IconAction({
+  label,
+  onClick,
   children,
 }: {
-  testId: string;
-  title: string;
+  label: string;
+  onClick: () => void;
   children: ReactNode;
 }) {
   return (
-    <Box
-      data-testid={testId}
-      bg="plum.900"
-      borderWidth="1px"
-      borderColor="plum.500"
-      borderRadius="md"
-      p="4"
-      h={PREVIEW_CARD_HEIGHT}
-      display="flex"
-      flexDirection="column"
-    >
-      <Text
-        color="cobalt.300"
-        fontFamily="mono"
-        fontSize="xs"
-        fontWeight="700"
-        letterSpacing="0.08em"
-        textTransform="uppercase"
-      >
-        {title}
-      </Text>
-      {children}
-    </Box>
+    <Tooltip.Root openDelay={200}>
+      <Tooltip.Trigger asChild>
+        <Button
+          type="button"
+          {...outlineButtonProps}
+          aria-label={label}
+          onClick={onClick}
+          px="3"
+        >
+          {children}
+        </Button>
+      </Tooltip.Trigger>
+      <Portal>
+        <Tooltip.Positioner>
+          <Tooltip.Content>{label}</Tooltip.Content>
+        </Tooltip.Positioner>
+      </Portal>
+    </Tooltip.Root>
   );
 }
 
@@ -69,27 +74,14 @@ function PreviewFrame({
   testId,
   src,
   alt,
-  rotation,
-  flipHorizontal,
-  flipVertical,
 }: {
   testId: string;
   src: string | null;
   alt: string;
-  rotation?: number;
-  flipHorizontal?: boolean;
-  flipVertical?: boolean;
 }) {
   return (
     <Box
       data-testid={testId}
-      data-rotation={rotation === undefined ? undefined : String(rotation)}
-      data-flip-horizontal={
-        flipHorizontal === undefined ? undefined : String(flipHorizontal)
-      }
-      data-flip-vertical={
-        flipVertical === undefined ? undefined : String(flipVertical)
-      }
       mt="3"
       h={PREVIEW_FRAME_HEIGHT}
       w="100%"
@@ -134,16 +126,16 @@ export function EditImageScreen() {
   }
 
   function handleWidthChange(event: { target: { value: string } }) {
-    screen.onWidthChange(Number(event.target.value));
+    screen.onWidthChange(event.target.value);
   }
 
   function handleHeightChange(event: { target: { value: string } }) {
-    screen.onHeightChange(Number(event.target.value));
+    screen.onHeightChange(event.target.value);
   }
 
   return (
     <Box css={plumSurfaceCss} py={{ base: '8', md: '10' }} flex="1">
-      <Container maxW="5xl">
+      <Container maxW="6xl">
         <Heading
           as="h1"
           color="brand.cream"
@@ -222,247 +214,267 @@ export function EditImageScreen() {
         ) : null}
 
         {screen.hasImage ? (
-          <Box
+          <Grid
             data-testid="edit-draft-state"
             data-rotation={String(screen.rotation)}
             data-flip-horizontal={String(screen.flipHorizontal)}
             data-flip-vertical={String(screen.flipVertical)}
+            mt="8"
+            templateColumns={{
+              base: '1fr',
+              lg: 'minmax(0, 1fr) minmax(0, 1fr)',
+            }}
+            gap="6"
+            alignItems="start"
           >
-            <Box mt="8">
-              <Text color="brand.cream" fontWeight="700">
-                {copy.cropLabel}
-              </Text>
-              <HStack mt="3" gap="2" wrap="wrap">
-                <Button
-                  type="button"
-                  {...(screen.cropAspect === 'free'
-                    ? cobaltButtonProps
-                    : outlineButtonProps)}
-                  onClick={() => screen.onCropAspectChange('free')}
-                >
-                  {copy.cropFree}
-                </Button>
-                {CROP_ASPECTS.map((aspect) => (
+            <Tabs.Root defaultValue="crop" variant="enclosed" fitted>
+              <Tabs.List>
+                <Tabs.Trigger value="crop">{copy.cropLabel}</Tabs.Trigger>
+                <Tabs.Trigger value="resize">{copy.resizeLabel}</Tabs.Trigger>
+              </Tabs.List>
+              <Tabs.Content value="crop" pt="4">
+                <HStack gap="2" wrap="wrap">
                   <Button
-                    key={aspect}
                     type="button"
-                    {...(screen.cropAspect === aspect
+                    {...(screen.cropAspect === 'free'
                       ? cobaltButtonProps
                       : outlineButtonProps)}
-                    onClick={() => screen.onCropAspectChange(aspect)}
+                    onClick={() => screen.onCropAspectChange('free')}
                   >
-                    {aspect}
+                    {copy.cropFree}
                   </Button>
-                ))}
-              </HStack>
-              {screen.cropPreviewUrl ? (
-                <Box mt="4">
-                  <ImageCropper
-                    src={screen.cropPreviewUrl}
-                    alt={copy.previewAlt}
-                    crop={screen.crop}
-                    aspect={screen.cropAspect}
-                    imageWidth={screen.imageWidth}
-                    imageHeight={screen.imageHeight}
-                    onCropChange={screen.onCropChange}
-                  />
-                </Box>
-              ) : null}
-            </Box>
-
-            <HStack mt="6" gap="2" wrap="wrap">
-              <Button
-                type="button"
-                {...outlineButtonProps}
-                onClick={screen.onRotateLeft}
-              >
-                {copy.rotateLeft}
-              </Button>
-              <Button
-                type="button"
-                {...outlineButtonProps}
-                onClick={screen.onRotateRight}
-              >
-                {copy.rotateRight}
-              </Button>
-              <Button
-                type="button"
-                {...outlineButtonProps}
-                onClick={screen.onFlipHorizontal}
-              >
-                {copy.flipHorizontal}
-              </Button>
-              <Button
-                type="button"
-                {...outlineButtonProps}
-                onClick={screen.onFlipVertical}
-              >
-                {copy.flipVertical}
-              </Button>
-            </HStack>
-
-            <Box mt="6">
-              <Text color="brand.cream" fontWeight="700">
-                {copy.resizeLabel}
-              </Text>
-              <HStack mt="3" gap="3" wrap="wrap" align="end">
-                <Field.Root maxW="8rem">
-                  <Field.Label color="plum.200">{copy.widthLabel}</Field.Label>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={screen.width}
-                    onChange={handleWidthChange}
-                    bg="plum.900"
-                    color="brand.cream"
-                    borderColor="plum.500"
-                  />
-                </Field.Root>
-                <Field.Root maxW="8rem">
-                  <Field.Label color="plum.200">{copy.heightLabel}</Field.Label>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={screen.height}
-                    onChange={handleHeightChange}
-                    bg="plum.900"
-                    color="brand.cream"
-                    borderColor="plum.500"
-                  />
-                </Field.Root>
-                <Button
-                  type="button"
-                  {...(screen.lockRatio
-                    ? cobaltButtonProps
-                    : outlineButtonProps)}
-                  aria-pressed={screen.lockRatio}
-                  onClick={screen.onToggleLock}
-                >
-                  {screen.lockRatio ? copy.lockRatio : copy.unlockRatio}
-                </Button>
-              </HStack>
-              <HStack mt="3" gap="2" wrap="wrap">
-                <Button
-                  type="button"
-                  {...outlineButtonProps}
-                  onClick={() => screen.onPreset('instagram-post')}
-                >
-                  {copy.presetInstagram}
-                </Button>
-                <Button
-                  type="button"
-                  {...outlineButtonProps}
-                  onClick={() => screen.onPreset('stories-reels')}
-                >
-                  {copy.presetStories}
-                </Button>
-                <Button
-                  type="button"
-                  {...outlineButtonProps}
-                  onClick={() => screen.onPreset('youtube-cover')}
-                >
-                  {copy.presetYoutube}
-                </Button>
-                <Button
-                  type="button"
-                  {...outlineButtonProps}
-                  onClick={() => screen.onPreset('full-hd')}
-                >
-                  {copy.presetFullHd}
-                </Button>
-                <Button
-                  type="button"
-                  {...outlineButtonProps}
-                  onClick={() => screen.onPreset('web-light')}
-                >
-                  {copy.presetWeb}
-                </Button>
-              </HStack>
-            </Box>
-
-            <Grid
-              mt="6"
-              templateColumns={{ base: '1fr', md: 'repeat(2, minmax(0, 1fr))' }}
-              gap="4"
-              alignItems="stretch"
-            >
-              <PreviewCard testId="current-preview-card" title={copy.current}>
-                <PreviewFrame
-                  testId="current-image-frame"
-                  src={screen.currentPreviewUrl}
-                  alt={copy.previewAlt}
-                />
-                {screen.currentSizeLabel ? (
-                  <Text mt="3" color="plum.200">
-                    {screen.currentSizeLabel}
+                  {CROP_ASPECTS.map((aspect) => (
+                    <Button
+                      key={aspect}
+                      type="button"
+                      {...(screen.cropAspect === aspect
+                        ? cobaltButtonProps
+                        : outlineButtonProps)}
+                      onClick={() => screen.onCropAspectChange(aspect)}
+                    >
+                      {aspect}
+                    </Button>
+                  ))}
+                </HStack>
+                {screen.cropPreviewUrl ? (
+                  <Box mt="4">
+                    <ImageCropper
+                      src={screen.cropPreviewUrl}
+                      alt={copy.previewAlt}
+                      crop={screen.crop}
+                      aspect={screen.cropAspect}
+                      imageWidth={screen.imageWidth}
+                      imageHeight={screen.imageHeight}
+                      onCropChange={screen.onCropChange}
+                    />
+                  </Box>
+                ) : null}
+                <HStack mt="4" gap="2" wrap="wrap">
+                  <IconAction
+                    label={copy.rotateLeft}
+                    onClick={screen.onRotateLeft}
+                  >
+                    <RotateCcw size={18} aria-hidden="true" />
+                  </IconAction>
+                  <IconAction
+                    label={copy.rotateRight}
+                    onClick={screen.onRotateRight}
+                  >
+                    <RotateCw size={18} aria-hidden="true" />
+                  </IconAction>
+                  <IconAction
+                    label={copy.flipHorizontal}
+                    onClick={screen.onFlipHorizontal}
+                  >
+                    <FlipHorizontal size={18} aria-hidden="true" />
+                  </IconAction>
+                  <IconAction
+                    label={copy.flipVertical}
+                    onClick={screen.onFlipVertical}
+                  >
+                    <FlipVertical size={18} aria-hidden="true" />
+                  </IconAction>
+                </HStack>
+              </Tabs.Content>
+              <Tabs.Content value="resize" pt="4">
+                <HStack gap="3" wrap="wrap" align="end">
+                  <Field.Root maxW="8rem">
+                    <Field.Label color="plum.200">
+                      {copy.widthLabel}
+                    </Field.Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={screen.maxResizeDimension}
+                      value={screen.widthInput}
+                      onChange={handleWidthChange}
+                      onBlur={screen.onWidthBlur}
+                      bg="plum.900"
+                      color="brand.cream"
+                      borderColor="plum.500"
+                    />
+                  </Field.Root>
+                  <Field.Root maxW="8rem">
+                    <Field.Label color="plum.200">
+                      {copy.heightLabel}
+                    </Field.Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={screen.maxResizeDimension}
+                      value={screen.heightInput}
+                      onChange={handleHeightChange}
+                      onBlur={screen.onHeightBlur}
+                      bg="plum.900"
+                      color="brand.cream"
+                      borderColor="plum.500"
+                    />
+                  </Field.Root>
+                  <Tooltip.Root openDelay={200}>
+                    <Tooltip.Trigger asChild>
+                      <Button
+                        type="button"
+                        {...(screen.lockRatio
+                          ? cobaltButtonProps
+                          : outlineButtonProps)}
+                        aria-label={
+                          screen.lockRatio ? copy.lockRatio : copy.unlockRatio
+                        }
+                        aria-pressed={screen.lockRatio}
+                        onClick={screen.onToggleLock}
+                        px="3"
+                      >
+                        {screen.lockRatio ? (
+                          <Lock size={18} aria-hidden="true" />
+                        ) : (
+                          <LockOpen size={18} aria-hidden="true" />
+                        )}
+                      </Button>
+                    </Tooltip.Trigger>
+                    <Portal>
+                      <Tooltip.Positioner>
+                        <Tooltip.Content>
+                          {screen.lockRatio ? copy.lockRatio : copy.unlockRatio}
+                        </Tooltip.Content>
+                      </Tooltip.Positioner>
+                    </Portal>
+                  </Tooltip.Root>
+                </HStack>
+                {screen.resizeLimitMessage ? (
+                  <Text mt="3" color="fg.error" role="alert">
+                    {screen.resizeLimitMessage}
                   </Text>
                 ) : null}
-              </PreviewCard>
-              {screen.isProcessing ? (
+              </Tabs.Content>
+            </Tabs.Root>
+
+            <Box>
+              <HStack data-testid="preview-actions" gap="3" wrap="wrap" mb="4">
+                <Button
+                  type="button"
+                  {...cobaltButtonProps}
+                  onClick={screen.onDownload}
+                  disabled={!screen.canDownload}
+                >
+                  {copy.download}
+                </Button>
+                <Button
+                  type="button"
+                  {...outlineButtonProps}
+                  onClick={screen.onClear}
+                >
+                  {copy.clearImage}
+                </Button>
+              </HStack>
+
+              {screen.isProcessing && !screen.resultPreviewUrl ? (
                 <Skeleton
                   data-testid="preview-skeleton"
-                  h={PREVIEW_CARD_HEIGHT}
+                  h="400px"
                   borderRadius="md"
                 />
               ) : (
-                <PreviewCard testId="preview-preview-card" title={copy.preview}>
+                <Box
+                  data-testid="preview-preview-card"
+                  bg="plum.900"
+                  borderWidth="1px"
+                  borderColor="plum.500"
+                  borderRadius="md"
+                  p="4"
+                >
+                  <Text
+                    color="cobalt.300"
+                    fontFamily="mono"
+                    fontSize="xs"
+                    fontWeight="700"
+                    letterSpacing="0.08em"
+                    textTransform="uppercase"
+                  >
+                    {copy.preview}
+                  </Text>
+                  {screen.isProcessing ? (
+                    <Skeleton
+                      data-testid="preview-skeleton"
+                      mt="3"
+                      h="4px"
+                      borderRadius="md"
+                    />
+                  ) : null}
                   <PreviewFrame
                     testId="edit-preview"
                     src={screen.resultPreviewUrl}
                     alt={copy.resultAlt}
-                    rotation={screen.rotation}
-                    flipHorizontal={screen.flipHorizontal}
-                    flipVertical={screen.flipVertical}
                   />
                   {screen.resultSizeLabel ? (
                     <Text mt="3" color="plum.200">
                       {screen.resultSizeLabel}
                     </Text>
                   ) : null}
-                </PreviewCard>
+                </Box>
               )}
-            </Grid>
 
-            <HStack mt="6" gap="3" wrap="wrap">
-              <Button
-                type="button"
-                {...cobaltButtonProps}
-                onClick={screen.onApply}
-                disabled={!screen.canApply}
-              >
-                {copy.apply}
-              </Button>
+              <Collapsible.Root mt="4">
+                <Collapsible.Trigger asChild>
+                  <Button type="button" {...outlineButtonProps}>
+                    {copy.original}
+                  </Button>
+                </Collapsible.Trigger>
+                <Collapsible.Content>
+                  <Box
+                    data-testid="current-preview-card"
+                    mt="3"
+                    bg="plum.900"
+                    borderWidth="1px"
+                    borderColor="plum.500"
+                    borderRadius="md"
+                    p="4"
+                  >
+                    <PreviewFrame
+                      testId="current-image-frame"
+                      src={screen.currentPreviewUrl}
+                      alt={copy.previewAlt}
+                    />
+                    {screen.currentSizeLabel ? (
+                      <Text mt="3" color="plum.200">
+                        {screen.currentSizeLabel}
+                      </Text>
+                    ) : null}
+                  </Box>
+                </Collapsible.Content>
+              </Collapsible.Root>
+
               {screen.canRestoreOriginal ? (
                 <Button
                   type="button"
+                  mt="4"
                   {...outlineButtonProps}
                   onClick={screen.onRestoreOriginal}
                 >
                   {copy.restoreOriginal}
                 </Button>
               ) : null}
-            </HStack>
-
-            <HStack mt="4" gap="3" wrap="wrap">
-              <Button
-                type="button"
-                {...cobaltButtonProps}
-                onClick={screen.onDownload}
-                disabled={!screen.hasImage}
-              >
-                {copy.download}
-              </Button>
-              <Button
-                type="button"
-                {...outlineButtonProps}
-                onClick={screen.onClear}
-              >
-                {copy.clearImage}
-              </Button>
-            </HStack>
-
-            <ImageToolLinks currentHref="/edit-image" />
-          </Box>
+            </Box>
+          </Grid>
         ) : null}
       </Container>
     </Box>

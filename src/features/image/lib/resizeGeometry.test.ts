@@ -35,6 +35,21 @@ describe('resizeGeometry', () => {
     });
   });
 
+  it('caps oversized resize values at 4096 px', () => {
+    expect(nextLockedSize('width', 8000, 400, 200, false)).toEqual({
+      width: 4096,
+      height: 200,
+    });
+    expect(nextLockedSize('width', 8000, 400, 200, true)).toEqual({
+      width: 4096,
+      height: 2048,
+    });
+    expect(nextLockedSize('height', 9000, 200, 400, true)).toEqual({
+      width: 2048,
+      height: 4096,
+    });
+  });
+
   it('applies each preset to the current image size', () => {
     expect(applyResizePreset('instagram-post', 400, 200)).toEqual({
       width: 1080,

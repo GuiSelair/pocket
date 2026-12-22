@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent } from 'react';
 import { Box } from '@chakra-ui/react';
 
 import {
@@ -12,6 +12,17 @@ import {
 } from '../lib/cropGeometry';
 
 const HANDLES: CropHandle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+
+const HANDLE_CURSOR: Record<CropHandle, string> = {
+  n: 'ns-resize',
+  s: 'ns-resize',
+  e: 'ew-resize',
+  w: 'ew-resize',
+  ne: 'nesw-resize',
+  sw: 'nesw-resize',
+  nw: 'nwse-resize',
+  se: 'nwse-resize',
+};
 
 interface ImageCropperProps {
   src: string;
@@ -39,11 +50,22 @@ export function ImageCropper({
   imageHeight,
   onCropChange,
 }: ImageCropperProps) {
-  const stageRef = useRef<HTMLDivElement>(null);
+  const imageBoxRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
+  const cropRef = useRef(crop);
+  const aspectRef = useRef(aspect);
+  const sizeRef = useRef({ imageWidth, imageHeight });
+  const onCropChangeRef = useRef(onCropChange);
 
-  function stageSize() {
-    const rect = stageRef.current?.getBoundingClientRect();
+  useEffect(() => {
+    cropRef.current = crop;
+    aspectRef.current = aspect;
+    sizeRef.current = { imageWidth, imageHeight };
+    onCropChangeRef.current = onCropChange;
+  }, [aspect, crop, imageHeight, imageWidth, onCropChange]);
+
+  function imageSize() {
+    const rect = imageBoxRef.current?.getBoundingClientRect();
     return {
       width: rect?.width || 1,
       height: rect?.height || 1,
@@ -60,58 +82,71 @@ export function ImageCropper({
       handle,
       startX: event.clientX,
       startY: event.clientY,
-      crop,
+      crop: cropRef.current,
     };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
   }
 
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    const drag = dragRef.current;
-    if (!drag) return;
+  useEffect(() => {
+    function handlePointerMove(event: globalThis.PointerEvent) {
+      const drag = dragRef.current;
+      if (!drag) return;
 
-    const size = stageSize();
-    const dx = (event.clientX - drag.startX) / size.width;
-    const dy = (event.clientY - drag.startY) / size.height;
+      const size = imageSize();
+      const dx = (event.clientX - drag.startX) / size.width;
+      const dy = (event.clientY - drag.startY) / size.height;
 
-    if (drag.handle === 'move') {
-      onCropChange(moveCrop(drag.crop, dx, dy));
-      return;
+      if (drag.handle === 'move') {
+        onCropChangeRef.current(moveCrop(drag.crop, dx, dy));
+        return;
+      }
+
+      onCropChangeRef.current(
+        resizeCrop(
+          drag.crop,
+          drag.handle,
+          dx,
+          dy,
+          aspectRef.current,
+          sizeRef.current.imageWidth,
+          sizeRef.current.imageHeight,
+        ),
+      );
     }
 
-    onCropChange(
-      resizeCrop(
-        drag.crop,
-        drag.handle,
-        dx,
-        dy,
-        aspect,
-        imageWidth,
-        imageHeight,
-      ),
-    );
-  }
+    function handlePointerUp() {
+      dragRef.current = null;
+    }
 
-  function handlePointerUp() {
-    dragRef.current = null;
-  }
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, []);
 
   return (
     <Box
-      ref={stageRef}
       data-testid="crop-stage"
       position="relative"
       w="100%"
-      h="260px"
+      minH="280px"
       overflow="hidden"
       display="flex"
       alignItems="center"
       justifyContent="center"
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
       style={{ touchAction: 'none' }}
     >
-      <Box position="relative" maxW="100%" maxH="100%" lineHeight="0">
+      <Box
+        ref={imageBoxRef}
+        position="relative"
+        maxW="100%"
+        maxH="100%"
+        lineHeight="0"
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
@@ -119,7 +154,7 @@ export function ImageCropper({
           style={{
             display: 'block',
             maxWidth: '100%',
-            maxHeight: '260px',
+            maxHeight: '320px',
             width: 'auto',
             height: 'auto',
             objectFit: 'contain',
@@ -146,12 +181,8 @@ export function ImageCropper({
               key={handle}
               data-testid={`crop-handle-${handle}`}
               position="absolute"
-              w="5"
-              h="5"
-              bg="brand.cream"
-              borderWidth="1px"
-              borderColor="cobalt.400"
-              {...handlePosition(handle)}
+              cursor={HANDLE_CURSOR[handle]}
+              {...handleHitArea(handle)}
               onPointerDown={(event) => handlePointerDown(event, handle)}
             />
           ))}
@@ -161,16 +192,36 @@ export function ImageCropper({
   );
 }
 
-function handlePosition(handle: CropHandle) {
-  const positions: Record<CropHandle, Record<string, string>> = {
-    nw: { top: '-10px', left: '-10px' },
-    n: { top: '-10px', left: 'calc(50% - 10px)' },
-    ne: { top: '-10px', right: '-10px' },
-    e: { top: 'calc(50% - 10px)', right: '-10px' },
-    se: { bottom: '-10px', right: '-10px' },
-    s: { bottom: '-10px', left: 'calc(50% - 10px)' },
-    sw: { bottom: '-10px', left: '-10px' },
-    w: { top: 'calc(50% - 10px)', left: '-10px' },
+function handleHitArea(handle: CropHandle) {
+  const areas: Record<CropHandle, Record<string, string>> = {
+    n: {
+      top: '-8px',
+      left: '12px',
+      right: '12px',
+      h: '16px',
+    },
+    s: {
+      bottom: '-8px',
+      left: '12px',
+      right: '12px',
+      h: '16px',
+    },
+    e: {
+      right: '-8px',
+      top: '12px',
+      bottom: '12px',
+      w: '16px',
+    },
+    w: {
+      left: '-8px',
+      top: '12px',
+      bottom: '12px',
+      w: '16px',
+    },
+    nw: { top: '-8px', left: '-8px', w: '18px', h: '18px' },
+    ne: { top: '-8px', right: '-8px', w: '18px', h: '18px' },
+    se: { bottom: '-8px', right: '-8px', w: '18px', h: '18px' },
+    sw: { bottom: '-8px', left: '-8px', w: '18px', h: '18px' },
   };
-  return positions[handle];
+  return areas[handle];
 }

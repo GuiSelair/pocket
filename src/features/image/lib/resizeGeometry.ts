@@ -13,9 +13,15 @@ export interface ImageSize {
   height: number;
 }
 
+export const MAX_RESIZE_DIMENSION = 4096;
+
 function clampSize(value: number) {
   if (!Number.isFinite(value)) return 1;
-  return Math.max(1, Math.round(value));
+  return Math.min(MAX_RESIZE_DIMENSION, Math.max(1, Math.round(value)));
+}
+
+export function exceedsResizeLimit(width: number, height: number) {
+  return width > MAX_RESIZE_DIMENSION || height > MAX_RESIZE_DIMENSION;
 }
 
 export function nextLockedSize(
@@ -25,24 +31,34 @@ export function nextLockedSize(
   currentHeight: number,
   locked: boolean,
 ): ImageSize {
-  const width = clampSize(changed === 'width' ? nextValue : currentWidth);
-  const height = clampSize(changed === 'height' ? nextValue : currentHeight);
+  const requestedWidth = changed === 'width' ? nextValue : currentWidth;
+  const requestedHeight = changed === 'height' ? nextValue : currentHeight;
+  let width = clampSize(requestedWidth);
+  let height = clampSize(requestedHeight);
 
   if (!locked || currentWidth <= 0 || currentHeight <= 0) {
     return { width, height };
   }
 
   if (changed === 'width') {
-    return {
-      width,
-      height: clampSize((width * currentHeight) / currentWidth),
-    };
+    height = clampSize((width * currentHeight) / currentWidth);
+    if (
+      height === MAX_RESIZE_DIMENSION &&
+      width * currentHeight > height * currentWidth
+    ) {
+      width = clampSize((height * currentWidth) / currentHeight);
+    }
+    return { width, height };
   }
 
-  return {
-    width: clampSize((height * currentWidth) / currentHeight),
-    height,
-  };
+  width = clampSize((height * currentWidth) / currentHeight);
+  if (
+    width === MAX_RESIZE_DIMENSION &&
+    height * currentWidth > width * currentHeight
+  ) {
+    height = clampSize((width * currentHeight) / currentWidth);
+  }
+  return { width, height };
 }
 
 export function applyResizePreset(

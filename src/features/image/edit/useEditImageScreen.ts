@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
 } from 'react';
@@ -38,13 +39,15 @@ import {
 } from '../lib/imageStore';
 import { editImageTask } from '../lib/imageTasks';
 import {
-  applyResizePreset,
+  exceedsResizeLimit,
+  MAX_RESIZE_DIMENSION,
   nextLockedSize,
-  type ResizePresetId,
 } from '../lib/resizeGeometry';
 import { validateImageFile } from '../lib/validateImageFile';
 
 type Rotation = EditOperations['rotation'];
+
+export const EDIT_PREVIEW_DEBOUNCE_MS = 400;
 
 export interface EditImageScreenModel {
   copy: Messages['home']['edit'];
@@ -54,7 +57,7 @@ export interface EditImageScreenModel {
   hasImage: boolean;
   showContinuity: boolean;
   canRestoreOriginal: boolean;
-  canApply: boolean;
+  canDownload: boolean;
   isProcessing: boolean;
   currentPreviewUrl: string | null;
   cropPreviewUrl: string | null;
@@ -71,7 +74,11 @@ export interface EditImageScreenModel {
   flipVertical: boolean;
   width: number;
   height: number;
+  widthInput: string;
+  heightInput: string;
   lockRatio: boolean;
+  maxResizeDimension: number;
+  resizeLimitMessage: string | null;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onContinueCurrent: () => void;
   onRestoreFromContinuity: () => void;
@@ -82,11 +89,11 @@ export interface EditImageScreenModel {
   onRotateRight: () => void;
   onFlipHorizontal: () => void;
   onFlipVertical: () => void;
-  onWidthChange: (value: number) => void;
-  onHeightChange: (value: number) => void;
+  onWidthChange: (value: string) => void;
+  onHeightChange: (value: string) => void;
+  onWidthBlur: () => void;
+  onHeightBlur: () => void;
   onToggleLock: () => void;
-  onPreset: (presetId: ResizePresetId) => void;
-  onApply: () => void;
   onRestoreOriginal: () => void;
   onDownload: () => void;
   onClear: () => void;
@@ -135,6 +142,7 @@ async function runEditTask(payload: EditImageTaskPayload) {
 export function useEditImageScreen(): EditImageScreenModel {
   const copy = getMessages().home.edit;
   const continuityCopy = getMessages().home.continuity;
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<ImageSession | null>(null);
   const [working, setWorking] = useState<StoredImage | null>(null);
@@ -149,9 +157,17 @@ export function useEditImageScreen(): EditImageScreenModel {
   const [flipVertical, setFlipVertical] = useState(false);
   const [width, setWidth] = useState(1);
   const [height, setHeight] = useState(1);
+  const [widthInput, setWidthInput] = useState('1');
+  const [heightInput, setHeightInput] = useState('1');
+  const [ratioWidth, setRatioWidth] = useState(1);
+  const [ratioHeight, setRatioHeight] = useState(1);
   const [lockRatio, setLockRatio] = useState(true);
+  const [resizeLimitMessage, setResizeLimitMessage] = useState<string | null>(
+    null,
+  );
   const [taskInput, setTaskInput] = useState<EditImageTaskPayload | null>(null);
   const [orientedBlob, setOrientedBlob] = useState<Blob | null>(null);
+  const [isAwaitingPreview, setIsAwaitingPreview] = useState(false);
 
   const { outcome, isPending } = useLatestTask(
     runEditTask,
@@ -168,6 +184,12 @@ export function useEditImageScreen(): EditImageScreenModel {
   const resultPreviewUrl = useObjectUrl(previewBlob);
   const continuityPreviewUrl = useObjectUrl(session?.current.blob ?? null);
 
+  const clearPreviewTimer = useCallback(() => {
+    if (!previewTimer.current) return;
+    clearTimeout(previewTimer.current);
+    previewTimer.current = null;
+  }, []);
+
   const resetDraft = useCallback((nextWidth: number, nextHeight: number) => {
     setCropAspect('free');
     setCrop(createDefaultCrop());
@@ -176,7 +198,12 @@ export function useEditImageScreen(): EditImageScreenModel {
     setFlipVertical(false);
     setWidth(nextWidth);
     setHeight(nextHeight);
+    setWidthInput(String(nextWidth));
+    setHeightInput(String(nextHeight));
+    setRatioWidth(nextWidth);
+    setRatioHeight(nextHeight);
     setLockRatio(true);
+    setResizeLimitMessage(null);
   }, []);
 
   const openEditor = useCallback(
@@ -188,6 +215,7 @@ export function useEditImageScreen(): EditImageScreenModel {
       setAwaitingUpload(false);
       setImageWidth(size.width);
       setImageHeight(size.height);
+      setIsAwaitingPreview(true);
       resetDraft(size.width, size.height);
     },
     [resetDraft],
@@ -230,32 +258,51 @@ export function useEditImageScreen(): EditImageScreenModel {
     if (!working) return;
 
     let cancelled = false;
-    working.blob.arrayBuffer().then((bytes) => {
-      if (cancelled) return;
-      setTaskInput({
-        bytes,
-        type: working.type,
-        operations: {
-          rotation,
-          flipHorizontal,
-          flipVertical,
-          crop,
-          width,
-          height,
-        },
+    clearPreviewTimer();
+    previewTimer.current = setTimeout(() => {
+      previewTimer.current = null;
+      working.blob.arrayBuffer().then((bytes) => {
+        if (cancelled) return;
+        setTaskInput({
+          bytes,
+          type: working.type,
+          operations: {
+            rotation,
+            flipHorizontal,
+            flipVertical,
+            crop,
+            width,
+            height,
+          },
+        });
+        setIsAwaitingPreview(false);
       });
-    });
+    }, EDIT_PREVIEW_DEBOUNCE_MS);
 
     return () => {
       cancelled = true;
+      clearPreviewTimer();
     };
-  }, [crop, flipHorizontal, flipVertical, height, rotation, width, working]);
+  }, [
+    clearPreviewTimer,
+    crop,
+    flipHorizontal,
+    flipVertical,
+    height,
+    rotation,
+    width,
+    working,
+  ]);
 
   const syncSizeFromCrop = useCallback(
     (nextCrop: CropRect, nextRotation: Rotation) => {
       const next = croppedSize(imageWidth, imageHeight, nextRotation, nextCrop);
       setWidth(next.width);
       setHeight(next.height);
+      setWidthInput(String(next.width));
+      setHeightInput(String(next.height));
+      setRatioWidth(next.width);
+      setRatioHeight(next.height);
     },
     [imageHeight, imageWidth],
   );
@@ -308,6 +355,7 @@ export function useEditImageScreen(): EditImageScreenModel {
       const nextCrop = cropForAspect(aspect, oriented.width, oriented.height);
       setCropAspect(aspect);
       setCrop(nextCrop);
+      setIsAwaitingPreview(true);
       syncSizeFromCrop(nextCrop, rotation);
     },
     [imageHeight, imageWidth, rotation, syncSizeFromCrop],
@@ -316,6 +364,7 @@ export function useEditImageScreen(): EditImageScreenModel {
   const onCropChange = useCallback(
     (nextCrop: CropRect) => {
       setCrop(nextCrop);
+      setIsAwaitingPreview(true);
       syncSizeFromCrop(nextCrop, rotation);
     },
     [rotation, syncSizeFromCrop],
@@ -326,6 +375,7 @@ export function useEditImageScreen(): EditImageScreenModel {
     const nextCrop = rotateCrop(crop, 'left');
     setRotation(nextRotation);
     setCrop(nextCrop);
+    setIsAwaitingPreview(true);
     syncSizeFromCrop(nextCrop, nextRotation);
   }, [crop, rotation, syncSizeFromCrop]);
 
@@ -334,69 +384,107 @@ export function useEditImageScreen(): EditImageScreenModel {
     const nextCrop = rotateCrop(crop, 'right');
     setRotation(nextRotation);
     setCrop(nextCrop);
+    setIsAwaitingPreview(true);
     syncSizeFromCrop(nextCrop, nextRotation);
   }, [crop, rotation, syncSizeFromCrop]);
 
   const onFlipHorizontal = useCallback(() => {
     setFlipHorizontal((value) => !value);
     setCrop((current) => flipCrop(current, 'horizontal'));
+    setIsAwaitingPreview(true);
   }, []);
 
   const onFlipVertical = useCallback(() => {
     setFlipVertical((value) => !value);
     setCrop((current) => flipCrop(current, 'vertical'));
+    setIsAwaitingPreview(true);
   }, []);
 
   const onWidthChange = useCallback(
-    (value: number) => {
-      const next = nextLockedSize('width', value, width, height, lockRatio);
+    (value: string) => {
+      setWidthInput(value);
+      if (value.trim() === '') return;
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) return;
+      const next = nextLockedSize(
+        'width',
+        parsed,
+        ratioWidth,
+        ratioHeight,
+        lockRatio,
+      );
       setWidth(next.width);
       setHeight(next.height);
+      setWidthInput(String(next.width));
+      if (lockRatio) setHeightInput(String(next.height));
+      setResizeLimitMessage(
+        exceedsResizeLimit(parsed, lockRatio ? next.height : height)
+          ? copy.resizeTooLarge
+          : null,
+      );
+      setIsAwaitingPreview(true);
     },
-    [height, lockRatio, width],
+    [copy.resizeTooLarge, height, lockRatio, ratioHeight, ratioWidth],
   );
 
   const onHeightChange = useCallback(
-    (value: number) => {
-      const next = nextLockedSize('height', value, width, height, lockRatio);
+    (value: string) => {
+      setHeightInput(value);
+      if (value.trim() === '') return;
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) return;
+      const next = nextLockedSize(
+        'height',
+        parsed,
+        ratioWidth,
+        ratioHeight,
+        lockRatio,
+      );
       setWidth(next.width);
       setHeight(next.height);
+      setHeightInput(String(next.height));
+      if (lockRatio) setWidthInput(String(next.width));
+      setResizeLimitMessage(
+        exceedsResizeLimit(lockRatio ? next.width : width, parsed)
+          ? copy.resizeTooLarge
+          : null,
+      );
+      setIsAwaitingPreview(true);
     },
-    [height, lockRatio, width],
+    [copy.resizeTooLarge, lockRatio, ratioHeight, ratioWidth, width],
   );
+
+  const onWidthBlur = useCallback(() => {
+    if (widthInput.trim() !== '') return;
+    setWidthInput(String(width));
+  }, [width, widthInput]);
+
+  const onHeightBlur = useCallback(() => {
+    if (heightInput.trim() !== '') return;
+    setHeightInput(String(height));
+  }, [height, heightInput]);
 
   const onToggleLock = useCallback(() => {
     setLockRatio((value) => !value);
   }, []);
-
-  const onPreset = useCallback(
-    (presetId: ResizePresetId) => {
-      const base = croppedSize(imageWidth, imageHeight, rotation, crop);
-      const next = applyResizePreset(presetId, base.width, base.height);
-      setWidth(next.width);
-      setHeight(next.height);
-    },
-    [crop, imageHeight, imageWidth, rotation],
-  );
-
-  const onApply = useCallback(async () => {
-    if (!previewBlob || !working) return;
-    const nextSession = await acceptCurrentImage(previewBlob, working.name);
-    await openEditor(nextSession.current, nextSession);
-  }, [openEditor, previewBlob, working]);
 
   const onRestoreOriginal = useCallback(async () => {
     const nextSession = await revertToOriginalImage();
     await openEditor(nextSession.original, nextSession);
   }, [openEditor]);
 
-  const onDownload = useCallback(() => {
+  const onDownload = useCallback(async () => {
     if (!working) return;
     const blob = previewBlob ?? working.blob;
     downloadBlob(blob, buildEditedDownloadName(working.name, blob.type));
+    if (previewBlob) {
+      const nextSession = await acceptCurrentImage(previewBlob, working.name);
+      setSession(nextSession);
+    }
   }, [previewBlob, working]);
 
   const onClear = useCallback(async () => {
+    clearPreviewTimer();
     await clearImageStore();
     setSession(null);
     setWorking(null);
@@ -405,21 +493,12 @@ export function useEditImageScreen(): EditImageScreenModel {
     setAwaitingUpload(true);
     setError(null);
     setTaskInput(null);
+    setIsAwaitingPreview(false);
     resetDraft(1, 1);
-  }, [resetDraft]);
+  }, [clearPreviewTimer, resetDraft]);
 
-  const cropped = croppedSize(imageWidth, imageHeight, rotation, crop);
-  const hasPendingEdit =
-    rotation !== 0 ||
-    flipHorizontal ||
-    flipVertical ||
-    crop.x !== 0 ||
-    crop.y !== 0 ||
-    crop.width !== 1 ||
-    crop.height !== 1 ||
-    width !== cropped.width ||
-    height !== cropped.height;
   const hasImage = Boolean(working) && !showContinuity;
+  const isProcessing = isPending || isAwaitingPreview;
 
   return {
     copy,
@@ -429,8 +508,8 @@ export function useEditImageScreen(): EditImageScreenModel {
     hasImage,
     showContinuity: showContinuity && !awaitingUpload,
     canRestoreOriginal: Boolean(session && !session.isCurrentOriginal),
-    canApply: Boolean(previewBlob) && hasPendingEdit && !isPending,
-    isProcessing: isPending,
+    canDownload: Boolean(working) && !isProcessing && Boolean(previewBlob),
+    isProcessing,
     currentPreviewUrl,
     cropPreviewUrl,
     resultPreviewUrl,
@@ -446,7 +525,11 @@ export function useEditImageScreen(): EditImageScreenModel {
     flipVertical,
     width,
     height,
+    widthInput,
+    heightInput,
     lockRatio,
+    maxResizeDimension: MAX_RESIZE_DIMENSION,
+    resizeLimitMessage,
     onFileChange,
     onContinueCurrent,
     onRestoreFromContinuity,
@@ -459,9 +542,9 @@ export function useEditImageScreen(): EditImageScreenModel {
     onFlipVertical,
     onWidthChange,
     onHeightChange,
+    onWidthBlur,
+    onHeightBlur,
     onToggleLock,
-    onPreset,
-    onApply,
     onRestoreOriginal,
     onDownload,
     onClear,
