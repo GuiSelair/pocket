@@ -348,6 +348,47 @@ describe('compress image page', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows the altered file name when continuing with the current image', async () => {
+    await saveOriginalImage(
+      createTestImageFile('png', { name: 'logo.png', size: 1500 }),
+    );
+    await acceptCurrentImage(
+      createTestImageFile('jpeg', { name: 'logo.jpg', size: 900 }),
+      'logo.jpg',
+    );
+
+    renderCompressPage();
+    expect(await screen.findByText('logo.jpg')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    );
+
+    expect(await screen.findByText('logo.jpg')).toBeInTheDocument();
+    expect(screen.queryByText('logo.png')).not.toBeInTheDocument();
+  });
+
+  it('shows the original file name when going back to the original image', async () => {
+    await saveOriginalImage(
+      createTestImageFile('png', { name: 'logo.png', size: 1500 }),
+    );
+    await acceptCurrentImage(
+      createTestImageFile('jpeg', { name: 'logo.jpg', size: 900 }),
+      'logo.jpg',
+    );
+
+    renderCompressPage();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.useOriginal,
+      }),
+    );
+
+    expect(await screen.findByText('logo.png')).toBeInTheDocument();
+    expect(screen.queryByText('logo.jpg')).not.toBeInTheDocument();
+  });
+
   it('offers a shortcut to convert the current result after compressing', async () => {
     renderCompressPage();
     await screen.findByLabelText(copy.home.compress.chooseImage);

@@ -23,14 +23,12 @@ import { getMessages } from '@/i18n';
 const copy = getMessages();
 const forbiddenTerms =
   /WASM|WebAssembly|Web Workers|main thread|backend|datasets/i;
-const push = vi.fn();
 
 vi.mock('next/navigation', async (importOriginal) => {
   const actual = await importOriginal<typeof import('next/navigation')>();
   return {
     ...actual,
     usePathname: () => '/convert-image',
-    useRouter: () => ({ push }),
   };
 });
 
@@ -49,7 +47,6 @@ async function chooseImage(file: File) {
 
 describe('convert image page', () => {
   beforeEach(async () => {
-    push.mockReset();
     await clearImageStore();
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
@@ -290,28 +287,43 @@ describe('convert image page', () => {
     vi.useRealTimers();
   });
 
-  it('offers a shortcut to compress the current result after converting', async () => {
+  it('does not offer a shortcut to compress after converting', async () => {
+    renderConvertPage();
+    await screen.findByLabelText(copy.home.convert.chooseImage);
+    await chooseImage(
+      createTestImageFile('png', { name: 'logo.png', size: 2000 }),
+    );
+    await screen.findByRole('button', { name: copy.home.convert.download });
+
+    expect(
+      screen.queryByRole('link', {
+        name: copy.home.continuity.continueIn.replace(
+          '{tool}',
+          copy.home.catalog.tools['compress-image'].title,
+        ),
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('stores the converted file name as the current image name', async () => {
     renderConvertPage();
     await screen.findByLabelText(copy.home.convert.chooseImage);
     await chooseImage(
       createTestImageFile('png', { name: 'logo.png', size: 2000 }),
     );
 
-    const shortcut = await screen.findByRole('link', {
-      name: copy.home.continuity.continueIn.replace(
-        '{tool}',
-        copy.home.catalog.tools['compress-image'].title,
-      ),
+    const download = await screen.findByRole('button', {
+      name: copy.home.convert.download,
     });
-    expect(shortcut).toHaveAttribute('href', '/compress-image');
-
-    fireEvent.click(shortcut);
+    await waitFor(() => expect(download).toBeEnabled());
+    fireEvent.click(download);
 
     await waitFor(async () => {
       const session = await loadImageSession();
+      expect(session?.original.name).toBe('logo.png');
+      expect(session?.current.name).toBe('logo.jpg');
       expect(session?.current.type).toBe('image/jpeg');
     });
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/compress-image'));
   });
 
   it('asks how to continue when a saved image is still valid', async () => {
@@ -319,11 +331,13 @@ describe('convert image page', () => {
       createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
     );
     await acceptCurrentImage(
-      createTestImageFile('jpeg', { name: 'capa.webp', size: 900 }),
+      createTestImageFile('jpeg', { name: 'capa.jpg', size: 900 }),
+      'capa.jpg',
     );
 
     renderConvertPage();
 
+    expect(await screen.findByText('capa.jpg')).toBeInTheDocument();
     expect(
       await screen.findByRole('button', {
         name: copy.home.continuity.continueCurrent,
@@ -345,7 +359,8 @@ describe('convert image page', () => {
       createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
     );
     await acceptCurrentImage(
-      createTestImageFile('jpeg', { name: 'capa.webp', size: 900 }),
+      createTestImageFile('jpeg', { name: 'capa.jpg', size: 900 }),
+      'capa.jpg',
     );
 
     renderConvertPage();
@@ -357,6 +372,8 @@ describe('convert image page', () => {
 
     expect(await screen.findByText('900 B')).toBeInTheDocument();
     expect(screen.queryByText('1,5 KB')).not.toBeInTheDocument();
+    expect(await screen.findByText('capa.jpg')).toBeInTheDocument();
+    expect(screen.queryByText('capa.webp')).not.toBeInTheDocument();
   });
 
   it('loads the original image when going back to the original', async () => {
@@ -364,7 +381,8 @@ describe('convert image page', () => {
       createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
     );
     await acceptCurrentImage(
-      createTestImageFile('jpeg', { name: 'capa.webp', size: 900 }),
+      createTestImageFile('jpeg', { name: 'capa.jpg', size: 900 }),
+      'capa.jpg',
     );
 
     renderConvertPage();
@@ -375,6 +393,8 @@ describe('convert image page', () => {
     );
 
     expect(await screen.findByText('1,5 KB')).toBeInTheDocument();
+    expect(await screen.findByText('capa.webp')).toBeInTheDocument();
+    expect(screen.queryByText('capa.jpg')).not.toBeInTheDocument();
     await waitFor(async () => {
       const session = await loadImageSession();
       expect(session?.current.size).toBe(1500);

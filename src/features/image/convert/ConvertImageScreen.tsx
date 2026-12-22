@@ -21,7 +21,6 @@ import {
 import { plumSurfaceCss } from '@/theme/surfaces';
 
 import { ImageContinuityPrompt } from '../continuity/ImageContinuityPrompt';
-import { ImageToolShortcuts } from '../continuity/ImageToolShortcuts';
 import {
   CONVERT_IMAGE_FORMATS,
   type ConvertImageFormat,
@@ -342,13 +341,6 @@ export function ConvertImageScreen() {
                     {copy.clearImage}
                   </Button>
                 </HStack>
-
-                {screen.resultPreviewUrl && !screen.isProcessing ? (
-                  <ImageToolShortcuts
-                    currentToolId="convert-image"
-                    onContinue={screen.onContinueToTool}
-                  />
-                ) : null}
               </>
             ) : null}
           </>

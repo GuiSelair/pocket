@@ -26,6 +26,7 @@ import {
 import type { CompressImageTaskPayload } from '../lib/compressImageTask';
 import {
   buildCompressedDownloadName,
+  buildStoredImageName,
   downloadBlob,
 } from '../lib/downloadFileName';
 import { formatCompressionChange, formatFileSize } from '../lib/formatFileSize';
@@ -206,17 +207,20 @@ export function useCompressImageScreen(): CompressImageScreenModel {
 
   const acceptPreview = useCallback(async () => {
     if (!previewBlob || !source) return false;
-    const sessionName = continuity.session?.original.name ?? source.name;
-    await acceptCurrentImage(previewBlob, sessionName);
+    const originalName = continuity.session?.original.name ?? source.name;
+    await acceptCurrentImage(
+      previewBlob,
+      buildStoredImageName(originalName, previewBlob.type),
+    );
     return true;
   }, [continuity.session?.original.name, previewBlob, source]);
 
   const onDownload = useCallback(async () => {
     if (!previewBlob || !source) return;
-    const sessionName = continuity.session?.original.name ?? source.name;
+    const originalName = continuity.session?.original.name ?? source.name;
     downloadBlob(
       previewBlob,
-      buildCompressedDownloadName(sessionName, previewBlob.type),
+      buildCompressedDownloadName(originalName, previewBlob.type),
     );
     await acceptPreview();
   }, [acceptPreview, continuity.session?.original.name, previewBlob, source]);
@@ -264,9 +268,7 @@ export function useCompressImageScreen(): CompressImageScreenModel {
   return {
     copy,
     error,
-    fileName: source
-      ? (continuity.session?.original.name ?? source.name)
-      : null,
+    fileName: source?.name ?? null,
     quality,
     isProcessing: isPending || isAwaitingResult,
     isLoadingSession: continuity.status === 'loading',

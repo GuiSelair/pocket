@@ -8,8 +8,6 @@ import {
   useState,
   type ChangeEvent,
 } from 'react';
-import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
 
 import { getMessages, type Messages } from '@/i18n';
 import { useLatestTask } from '@/lib/useLatestTask';
@@ -25,6 +23,7 @@ import {
 import type { ConvertImageTaskPayload } from '../lib/convertImageTask';
 import {
   buildConvertedDownloadName,
+  buildStoredImageName,
   downloadBlob,
 } from '../lib/downloadFileName';
 import { formatFileSize } from '../lib/formatFileSize';
@@ -57,7 +56,6 @@ export interface ConvertImageScreenModel {
   onContinueCurrent: () => void;
   onUseOriginal: () => void;
   onChooseAnother: () => void;
-  onContinueToTool: (href: string) => void;
 }
 
 const OPTION_DEBOUNCE_MS = 1000;
@@ -85,7 +83,6 @@ function useObjectUrl(blob: Blob | null) {
 export function useConvertImageScreen(): ConvertImageScreenModel {
   const copy = getMessages().home.convert;
   const continuity = useImageContinuity();
-  const router = useRouter();
   const inputQuality = useRef(DEFAULT_CONVERT_QUALITY);
   const inputFormat = useRef<ConvertImageFormat>(DEFAULT_CONVERT_FORMAT);
   const optionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -224,17 +221,20 @@ export function useConvertImageScreen(): ConvertImageScreenModel {
 
   const acceptPreview = useCallback(async () => {
     if (!previewBlob || !source) return false;
-    const sessionName = continuity.session?.original.name ?? source.name;
-    await acceptCurrentImage(previewBlob, sessionName);
+    const originalName = continuity.session?.original.name ?? source.name;
+    await acceptCurrentImage(
+      previewBlob,
+      buildStoredImageName(originalName, previewBlob.type),
+    );
     return true;
   }, [continuity.session?.original.name, previewBlob, source]);
 
   const onDownload = useCallback(async () => {
     if (!previewBlob || !source) return;
-    const sessionName = continuity.session?.original.name ?? source.name;
+    const originalName = continuity.session?.original.name ?? source.name;
     downloadBlob(
       previewBlob,
-      buildConvertedDownloadName(sessionName, previewBlob.type),
+      buildConvertedDownloadName(originalName, previewBlob.type),
     );
     await acceptPreview();
   }, [acceptPreview, continuity.session?.original.name, previewBlob, source]);
@@ -269,21 +269,10 @@ export function useConvertImageScreen(): ConvertImageScreenModel {
     setTaskInput(null);
   }, [continuity]);
 
-  const onContinueToTool = useCallback(
-    async (href: string) => {
-      const accepted = await acceptPreview();
-      if (!accepted) return;
-      router.push(href as Route);
-    },
-    [acceptPreview, router],
-  );
-
   return {
     copy,
     error,
-    fileName: source
-      ? (continuity.session?.original.name ?? source.name)
-      : null,
+    fileName: source?.name ?? null,
     format,
     quality,
     showQuality: format !== 'png',
@@ -305,6 +294,5 @@ export function useConvertImageScreen(): ConvertImageScreenModel {
     onContinueCurrent,
     onUseOriginal,
     onChooseAnother,
-    onContinueToTool,
   };
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCompressedDownloadName,
   buildConvertedDownloadName,
+  buildStoredImageName,
 } from './downloadFileName';
 
 describe('buildCompressedDownloadName', () => {
@@ -29,5 +30,13 @@ describe('buildConvertedDownloadName', () => {
     expect(jpeg).toMatch(/^logo-convert-[0-9a-f]+\.jpg$/);
     expect(png).toMatch(/^foto-convert-[0-9a-f]+\.png$/);
     expect(webp).toMatch(/^capa-convert-[0-9a-f]+\.webp$/);
+  });
+});
+
+describe('buildStoredImageName', () => {
+  it('keeps the base name and uses the current image extension', () => {
+    expect(buildStoredImageName('logo.png', 'image/jpeg')).toBe('logo.jpg');
+    expect(buildStoredImageName('foto.jpg', 'image/webp')).toBe('foto.webp');
+    expect(buildStoredImageName('capa.webp', 'image/png')).toBe('capa.png');
   });
 });

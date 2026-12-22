@@ -19,6 +19,11 @@ function baseName(fileName: string) {
   return fileName.replace(/\.[^.]+$/, '') || 'imagem';
 }
 
+export function buildStoredImageName(fileName: string, type: string) {
+  const extension = EXTENSION_BY_TYPE[type] ?? 'jpg';
+  return `${baseName(fileName)}.${extension}`;
+}
+
 export function buildCompressedDownloadName(fileName: string, type: string) {
   const extension = EXTENSION_BY_TYPE[type] ?? 'jpg';
   return `${baseName(fileName)}-compress-${randomSuffix()}.${extension}`;
