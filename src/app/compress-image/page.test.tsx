@@ -24,14 +24,12 @@ import { getMessages } from '@/i18n';
 const copy = getMessages();
 const forbiddenTerms =
   /WASM|WebAssembly|Web Workers|main thread|backend|datasets/i;
-const push = vi.fn();
 
 vi.mock('next/navigation', async (importOriginal) => {
   const actual = await importOriginal<typeof import('next/navigation')>();
   return {
     ...actual,
     usePathname: () => '/compress-image',
-    useRouter: () => ({ push }),
   };
 });
 
@@ -50,7 +48,6 @@ async function chooseImage(file: File) {
 
 describe('compress image page', () => {
   beforeEach(async () => {
-    push.mockReset();
     await clearImageStore();
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
@@ -389,28 +386,20 @@ describe('compress image page', () => {
     expect(screen.queryByText('logo.jpg')).not.toBeInTheDocument();
   });
 
-  it('offers a shortcut to convert the current result after compressing', async () => {
+  it('does not offer a shortcut to convert after compressing', async () => {
     renderCompressPage();
     await screen.findByLabelText(copy.home.compress.chooseImage);
     await chooseImage(
       createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
     );
+    await screen.findByRole('button', { name: copy.home.compress.download });
 
-    const shortcut = await screen.findByRole('link', {
-      name: copy.home.continuity.continueIn.replace(
-        '{tool}',
-        copy.home.catalog.tools['convert-image'].title,
-      ),
-    });
-    expect(shortcut).toHaveAttribute('href', '/convert-image');
-
-    fireEvent.click(shortcut);
-
-    await waitFor(async () => {
-      const session = await loadImageSession();
-      expect(session?.current.size).not.toBe(2000);
-    });
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/convert-image'));
+    expect(
+      screen.queryByRole('link', { name: /Continuar em Converter imagem/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector('a[href="/convert-image"]'),
+    ).toBeInTheDocument();
   });
 
   it('clears the loaded image and returns to the initial upload state', async () => {

@@ -296,12 +296,7 @@ describe('convert image page', () => {
     await screen.findByRole('button', { name: copy.home.convert.download });
 
     expect(
-      screen.queryByRole('link', {
-        name: copy.home.continuity.continueIn.replace(
-          '{tool}',
-          copy.home.catalog.tools['compress-image'].title,
-        ),
-      }),
+      screen.queryByRole('link', { name: /Continuar em Comprimir imagem/i }),
     ).not.toBeInTheDocument();
   });
 

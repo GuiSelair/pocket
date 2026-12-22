@@ -41,7 +41,6 @@ export interface Messages {
       continueCurrent: string;
       useOriginal: string;
       chooseAnother: string;
-      continueIn: string;
     };
     compress: {
       title: string;

@@ -8,8 +8,6 @@ import {
   useState,
   type ChangeEvent,
 } from 'react';
-import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
 
 import { getMessages, type Messages } from '@/i18n';
 import { useLatestTask } from '@/lib/useLatestTask';
@@ -61,7 +59,6 @@ export interface CompressImageScreenModel {
   onContinueCurrent: () => void;
   onUseOriginal: () => void;
   onChooseAnother: () => void;
-  onContinueToTool: (href: string) => void;
 }
 
 const QUALITY_DEBOUNCE_MS = 1000;
@@ -89,7 +86,6 @@ function useObjectUrl(blob: Blob | null) {
 export function useCompressImageScreen(): CompressImageScreenModel {
   const copy = getMessages().home.compress;
   const continuity = useImageContinuity();
-  const router = useRouter();
   const inputQuality = useRef(DEFAULT_IMAGE_QUALITY);
   const qualityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const settledTaskInput = useRef<CompressImageTaskPayload | null>(null);
@@ -253,15 +249,6 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     setTaskInput(null);
   }, [continuity]);
 
-  const onContinueToTool = useCallback(
-    async (href: string) => {
-      const accepted = await acceptPreview();
-      if (!accepted) return;
-      router.push(href as Route);
-    },
-    [acceptPreview, router],
-  );
-
   const originalSize = source?.size ?? 0;
   const resultSize = previewBlob?.size ?? 0;
 
@@ -297,6 +284,5 @@ export function useCompressImageScreen(): CompressImageScreenModel {
     onContinueCurrent,
     onUseOriginal,
     onChooseAnother,
-    onContinueToTool,
   };
 }

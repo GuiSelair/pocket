@@ -62,7 +62,6 @@ export const ptBR: Messages = {
       continueCurrent: 'Continuar com a imagem atual',
       useOriginal: 'Voltar para a imagem original',
       chooseAnother: 'Escolher outra imagem',
-      continueIn: 'Continuar em {tool}',
     },
     compress: {
       title: 'Comprimir imagem',

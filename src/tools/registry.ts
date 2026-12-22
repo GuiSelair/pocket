@@ -65,19 +65,6 @@ export function getReadyCatalogTools<Tool extends { status: CatalogStatus }>(
   return tools.filter((tool) => tool.status === 'ready');
 }
 
-export function getRelatedImageTools<
-  Tool extends {
-    id: string;
-    status: CatalogStatus;
-    category: CatalogCategory;
-    href: string;
-  },
->(tools: readonly Tool[], currentToolId: string): Tool[] {
-  return getReadyCatalogTools(tools).filter(
-    (tool) => tool.category === 'image' && tool.id !== currentToolId,
-  );
-}
-
 export function getHeaderCatalogTools<
   Tool extends {
     status: CatalogStatus;
