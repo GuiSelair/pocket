@@ -25,6 +25,14 @@ const copy = getMessages();
 const forbiddenTerms =
   /WASM|WebAssembly|Web Workers|main thread|backend|datasets/i;
 
+vi.mock('next/navigation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('next/navigation')>();
+  return {
+    ...actual,
+    usePathname: () => '/compress-image',
+  };
+});
+
 function renderCompressPage() {
   return render(
     <AppFrame surface="internal">
@@ -237,6 +245,11 @@ describe('compress image page', () => {
     await acceptCurrentImage(accepted);
 
     renderCompressPage();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    );
 
     expect(
       await screen.findByRole('button', { name: copy.home.compress.download }),
@@ -274,18 +287,118 @@ describe('compress image page', () => {
     });
   });
 
-  it('restores the saved image after the page is opened again', async () => {
+  it('asks how to continue when a saved image is still valid', async () => {
     await saveOriginalImage(
       createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
     );
 
     renderCompressPage();
 
+    expect(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: copy.home.continuity.useOriginal }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: copy.home.continuity.chooseAnother }),
+    ).toBeInTheDocument();
+  });
+
+  it('hides the saved file name after choosing another image', async () => {
+    await saveOriginalImage(
+      createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
+    );
+
+    renderCompressPage();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.chooseAnother,
+      }),
+    );
+
+    expect(
+      screen.getByRole('button', { name: copy.home.compress.chooseImage }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('capa.webp')).not.toBeInTheDocument();
+  });
+
+  it('restores the saved image after choosing to continue', async () => {
+    await saveOriginalImage(
+      createTestImageFile('webp', { name: 'capa.webp', size: 1500 }),
+    );
+
+    renderCompressPage();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    );
+
     const restoredName = await screen.findByText('capa.webp');
     expect(restoredName.tagName).toBe('STRONG');
     expect(screen.getByTestId('file-name-row')).toContainElement(restoredName);
     expect(
       screen.getByRole('button', { name: copy.home.compress.replaceImage }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the altered file name when continuing with the current image', async () => {
+    await saveOriginalImage(
+      createTestImageFile('png', { name: 'logo.png', size: 1500 }),
+    );
+    await acceptCurrentImage(
+      createTestImageFile('jpeg', { name: 'logo.jpg', size: 900 }),
+      'logo.jpg',
+    );
+
+    renderCompressPage();
+    expect(await screen.findByText('logo.jpg')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    );
+
+    expect(await screen.findByText('logo.jpg')).toBeInTheDocument();
+    expect(screen.queryByText('logo.png')).not.toBeInTheDocument();
+  });
+
+  it('shows the original file name when going back to the original image', async () => {
+    await saveOriginalImage(
+      createTestImageFile('png', { name: 'logo.png', size: 1500 }),
+    );
+    await acceptCurrentImage(
+      createTestImageFile('jpeg', { name: 'logo.jpg', size: 900 }),
+      'logo.jpg',
+    );
+
+    renderCompressPage();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.useOriginal,
+      }),
+    );
+
+    expect(await screen.findByText('logo.png')).toBeInTheDocument();
+    expect(screen.queryByText('logo.jpg')).not.toBeInTheDocument();
+  });
+
+  it('does not offer a shortcut to convert after compressing', async () => {
+    renderCompressPage();
+    await screen.findByLabelText(copy.home.compress.chooseImage);
+    await chooseImage(
+      createTestImageFile('jpeg', { name: 'foto.jpg', size: 2000 }),
+    );
+    await screen.findByRole('button', { name: copy.home.compress.download });
+
+    expect(
+      screen.queryByRole('link', { name: /Continuar em Converter imagem/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector('a[href="/convert-image"]'),
     ).toBeInTheDocument();
   });
 

@@ -34,6 +34,14 @@ export interface Messages {
       categories: Record<CatalogCategory | 'all', string>;
       tools: Record<CatalogToolId, { title: string; description: string }>;
     };
+    continuity: {
+      title: string;
+      previewAlt: string;
+      fileNameLabel: string;
+      continueCurrent: string;
+      useOriginal: string;
+      chooseAnother: string;
+    };
     compress: {
       title: string;
       description: string;
@@ -57,6 +65,27 @@ export interface Messages {
       increase: string;
       increaseUnderOnePercent: string;
       largerResult: string;
+      download: string;
+      previewAlt: string;
+      resultAlt: string;
+    };
+    convert: {
+      title: string;
+      description: string;
+      chooseImage: string;
+      replaceImage: string;
+      clearImage: string;
+      fileNameLabel: string;
+      unsupportedFile: string;
+      fileTooLarge: string;
+      formatLabel: string;
+      jpeg: string;
+      png: string;
+      webp: string;
+      qualityLabel: string;
+      qualityValue: string;
+      before: string;
+      after: string;
       download: string;
       previewAlt: string;
       resultAlt: string;

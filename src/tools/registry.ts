@@ -21,6 +21,13 @@ export const catalogTools = [
     status: 'ready',
     href: '/compress-image',
   },
+  {
+    id: 'convert-image',
+    category: 'image',
+    engine: 'worker',
+    status: 'ready',
+    href: '/convert-image',
+  },
 ] as const;
 
 export type CatalogTool = (typeof catalogTools)[number];
