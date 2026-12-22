@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import ConvertImagePage from '@/app/convert-image/page';
 import EditImagePage from '@/app/edit-image/page';
 import { AppFrame } from '@/components/layout/AppFrame';
 import { createTestImageFile } from '@/features/image/lib/createTestImageFile';
@@ -284,7 +285,7 @@ describe('edit image page', () => {
     expect(await screen.findByTestId('edit-preview')).toBeInTheDocument();
   });
 
-  it('keeps drafts out of storage until download', async () => {
+  it('keeps the edited preview as the current image without download', async () => {
     await uploadAndOpenEditor();
 
     fireEvent.click(
@@ -292,36 +293,41 @@ describe('edit image page', () => {
     );
     await waitFor(async () => {
       const session = await loadImageSession();
-      expect(session?.isCurrentOriginal).toBe(true);
-      expect(session?.current.size).toBe(2000);
+      expect(session?.isCurrentOriginal).toBe(false);
+      expect(session?.current.size).not.toBe(2000);
+      expect(session?.original.size).toBe(2000);
     });
+  });
 
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(() => {});
-    const download = screen.getByRole('button', {
-      name: copy.home.edit.download,
-    });
-    await waitFor(() => expect(download).toBeEnabled());
-    fireEvent.click(download);
+  it('offers the edited image when continuing in another image tool', async () => {
+    await uploadAndOpenEditor();
 
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.edit.rotateRight }),
+    );
     await waitFor(async () => {
       const session = await loadImageSession();
       expect(session?.isCurrentOriginal).toBe(false);
     });
-    expect(click).toHaveBeenCalled();
+    const edited = await loadImageSession();
 
-    fireEvent.click(
-      screen.getByRole('button', { name: copy.home.edit.rotateLeft }),
+    render(
+      <AppFrame surface="internal">
+        <ConvertImagePage />
+      </AppFrame>,
     );
-    const accepted = await loadImageSession();
-    renderEditPage();
-    await screen.findByRole('button', {
-      name: copy.home.continuity.continueCurrent,
-    });
-    const restored = await loadImageSession();
-    expect(restored?.current.size).toBe(accepted?.current.size);
-    expect(restored?.isCurrentOriginal).toBe(false);
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: copy.home.convert.download }),
+    ).toBeInTheDocument();
+    const continued = await loadImageSession();
+    expect(continued?.current.size).toBe(edited?.current.size);
+    expect(continued?.isCurrentOriginal).toBe(false);
   });
 
   it('restores the original image after an accepted change', async () => {

@@ -23,6 +23,7 @@ import {
 import { buildEditedDownloadName, downloadBlob } from '../lib/downloadFileName';
 import type { EditImageTaskPayload } from '../lib/editImageTask';
 import {
+  isUnchangedEdit,
   orientImage,
   readImageSize,
   type EditOperations,
@@ -142,6 +143,7 @@ async function runEditTask(payload: EditImageTaskPayload) {
 export function useEditImageScreen(): EditImageScreenModel {
   const copy = getMessages().home.edit;
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedFromOriginal = useRef(true);
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<ImageSession | null>(null);
   const [working, setWorking] = useState<StoredImage | null>(null);
@@ -209,6 +211,7 @@ export function useEditImageScreen(): EditImageScreenModel {
   const openEditor = useCallback(
     async (image: StoredImage, nextSession: ImageSession) => {
       const size = await readImageSize(image.blob);
+      openedFromOriginal.current = nextSession.isCurrentOriginal;
       setSession(nextSession);
       setWorking(image);
       setShowContinuity(false);
@@ -291,6 +294,60 @@ export function useEditImageScreen(): EditImageScreenModel {
     flipHorizontal,
     flipVertical,
     height,
+    rotation,
+    width,
+    working,
+  ]);
+
+  useEffect(() => {
+    if (!working || !previewBlob || isPending || isAwaitingPreview) return;
+
+    const unchanged = isUnchangedEdit(
+      {
+        rotation,
+        flipHorizontal,
+        flipVertical,
+        crop,
+        width,
+        height,
+      },
+      imageWidth,
+      imageHeight,
+    );
+
+    let cancelled = false;
+
+    const persistPreview = async () => {
+      if (unchanged) {
+        if (!openedFromOriginal.current) return;
+        const currentSession = await loadImageSession();
+        if (cancelled || !currentSession || currentSession.isCurrentOriginal) {
+          return;
+        }
+        const restored = await revertToOriginalImage();
+        if (!cancelled) setSession(restored);
+        return;
+      }
+
+      const nextSession = await acceptCurrentImage(previewBlob, working.name);
+      if (!cancelled) setSession(nextSession);
+    };
+
+    void persistPreview();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    crop,
+    flipHorizontal,
+    flipVertical,
+    height,
+    imageHeight,
+    imageWidth,
+    isAwaitingPreview,
+    isPending,
+    previewBlob,
     rotation,
     width,
     working,
