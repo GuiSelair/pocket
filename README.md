@@ -1,17 +1,16 @@
 # Pocket
 
-O Pocket demonstra que operações pesadas podem rodar 100% no navegador, com Web Workers e WebAssembly e zero backend. O alcance vai além da edição de imagem, PDF e áudio: o foco é processar cargas intensas de forma local, prática e sem complicação.
+![Capa do Pocket](.github/cover.jpg)
 
-Ele é construído sobre a arquitetura do [Belt](https://github.com/GuiSelair/belt), com foco em processar tudo fora da main thread: Web Workers e WebAssembly (WASM) cuidam das tarefas pesadas para a interface não travar. O tema, a tipografia e o layout base já estão definidos; as telas individuais das ferramentas ainda não.
+O Pocket é um conjunto de ferramentas para editar, converter e comprimir imagens e outros arquivos do dia a dia, direto no navegador. Ele existe para processar tarefas pesadas de forma local, prática e sem complicação, sem instalar nada e sem enviar os arquivos para um servidor.
+
+O trabalho acontece no próprio dispositivo: a tela continua leve enquanto o processamento roda em segundo plano. A arquitetura segue a do [Belt](https://github.com/GuiSelair/belt), com foco em manter a interface rápida mesmo quando o arquivo é grande.
 
 ## Tecnologias
 
-- Next.js 16 (App Router, static export)
-- React 19
+- Next.js
+- React
 - TypeScript
-- Chakra UI 3
-- Web Workers (processamento fora da main thread)
-- WebAssembly (WASM)
-- Vitest + Testing Library
-- ESLint e Prettier
-- GitHub Actions (CI)
+- Chakra UI
+- Web Workers
+- WebAssembly
