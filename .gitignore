@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# copied from pdfjs-dist before dev and build
+/public/pdfjs/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

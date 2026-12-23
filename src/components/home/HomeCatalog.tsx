@@ -11,11 +11,7 @@ import {
 import NextLink from 'next/link';
 
 import { plumSurfaceCss } from '@/theme/surfaces';
-import {
-  catalogCategories,
-  type CatalogCategory,
-  type CatalogTool,
-} from '@/tools/registry';
+import { type CatalogCategory, type CatalogTool } from '@/tools/registry';
 
 import type { HomeScreenModel } from './useHomeScreen';
 
@@ -143,7 +139,7 @@ export function HomeCatalog({ home }: HomeCatalogProps) {
   const copy = home.copy.home.catalog;
   const filters: readonly (CatalogCategory | 'all')[] = [
     'all',
-    ...catalogCategories,
+    ...home.categories,
   ];
 
   return (

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import HomePage from '@/app/page';
@@ -100,19 +100,33 @@ describe('home page', () => {
     expect(screen.queryByText(forbiddenTerms)).toBeNull();
   });
 
-  it('shows a clean catalog with the active image cards', () => {
+  it('shows a clean catalog with the active cards', () => {
     renderHome();
 
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
       copy.home.catalog.title,
     );
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    const filters = screen.getByRole('group', {
+      name: copy.home.catalog.filtersLabel,
+    });
     expect(
-      screen.queryByRole('group', { name: copy.home.catalog.filtersLabel }),
-    ).not.toBeInTheDocument();
+      within(filters)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual([
+      copy.home.catalog.categories.all,
+      copy.home.catalog.categories.image,
+      copy.home.catalog.categories.pdf,
+    ]);
     expect(screen.queryByText(copy.home.catalog.soon)).not.toBeInTheDocument();
     expect(screen.queryByText('Otimizador de Imagens')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(3);
+    expect(screen.getAllByRole('article')).toHaveLength(4);
+    expect(
+      screen.getByRole('link', {
+        name: new RegExp(copy.home.catalog.tools['merge-pdf'].title, 'i'),
+      }),
+    ).toHaveAttribute('href', '/merge-pdf');
 
     const compressCard = screen.getByRole('link', {
       name: new RegExp(copy.home.catalog.tools['compress-image'].title, 'i'),

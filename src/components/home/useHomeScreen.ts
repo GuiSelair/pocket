@@ -6,6 +6,7 @@ import { getMessages, type Messages } from '@/i18n';
 import { filterCatalogTools } from '@/tools/filterCatalog';
 import {
   catalogTools,
+  getActiveCatalogCategories,
   shouldShowCategoryFilters,
   type CatalogCategory,
   type CatalogTool,
@@ -15,6 +16,7 @@ export interface HomeScreenModel {
   copy: Messages;
   category: CatalogCategory | 'all';
   tools: CatalogTool[];
+  categories: CatalogCategory[];
   showCategoryFilters: boolean;
   onCategoryChange: (category: CatalogCategory | 'all') => void;
 }
@@ -23,6 +25,8 @@ export function useHomeScreen(): HomeScreenModel {
   const copy = getMessages();
   const [category, setCategory] = useState<CatalogCategory | 'all'>('all');
   const showCategoryFilters = shouldShowCategoryFilters(catalogTools);
+
+  const categories = getActiveCatalogCategories(catalogTools);
 
   const onCategoryChange = useCallback(
     (nextCategory: CatalogCategory | 'all') => {
@@ -49,6 +53,7 @@ export function useHomeScreen(): HomeScreenModel {
     copy,
     category,
     tools,
+    categories,
     showCategoryFilters,
     onCategoryChange,
   };

@@ -58,6 +58,11 @@ export const ptBR: Messages = {
           description:
             'Corte, gire e redimensione fotos JPG, PNG e WebP do jeito que você precisa.',
         },
+        'merge-pdf': {
+          title: 'Juntar PDF',
+          description:
+            'Una até 3 PDFs, escolha a ordem das páginas e exclua o que não precisa.',
+        },
       },
     },
     continuity: {
@@ -164,6 +169,43 @@ export const ptBR: Messages = {
       resultAlt: 'Prévia da imagem editada',
       original: 'Ver imagem original',
       preview: 'Prévia',
+    },
+    mergePdf: {
+      title: 'Juntar PDF',
+      description: 'Até 3 PDFs de 20 MB cada',
+      chooseFiles: 'Escolher PDFs',
+      clear: 'Limpar',
+      merge: 'Juntar PDF',
+      merging: 'Juntando…',
+      reading: 'Lendo arquivos…',
+      filesLabel: 'Arquivos selecionados',
+      fileSummary: '{name} ({count} pág.)',
+      pagesLabel: 'Páginas',
+      pagesHint: 'Arraste as páginas ou use os botões para mudar a ordem.',
+      needTwoFiles: 'Adicione pelo menos 2 PDFs para juntar.',
+      rejectedTitle: 'Arquivos não adicionados',
+      rejected: {
+        protected:
+          '“{name}” está protegido por senha e não foi adicionado. O Juntar PDF não abre arquivos protegidos.',
+        tooLarge: '“{name}” passa de 20 MB e não foi adicionado.',
+        tooMany: '“{name}” não foi adicionado: o limite é de 3 PDFs.',
+        invalid: '“{name}” não é um PDF válido ou está corrompido.',
+        failed: 'Não foi possível ler “{name}”. Tente novamente.',
+      },
+      mergeError: 'Não foi possível juntar os PDFs. Tente novamente.',
+      pageSource: '{name}, pág. {page}',
+      pageLabel: 'Página {position} de {total}: {name}, página {page}',
+      moveBefore: 'Mover página {position} para antes',
+      moveAfter: 'Mover página {position} para depois',
+      remove: 'Excluir página {position}',
+      moved: 'Página movida para a posição {position} de {total}.',
+      removed: 'Página excluída.',
+      dragInstructions:
+        'Para reordenar, pressione Espaço ou Enter, mova com as setas e pressione Espaço ou Enter para soltar. Pressione Esc para cancelar.',
+      dragStart: 'Página {position} de {total} selecionada.',
+      dragOver: 'Página sobre a posição {position} de {total}.',
+      dragEnd: 'Página solta na posição {position} de {total}.',
+      dragCancel: 'Movimento cancelado.',
     },
   },
   internalFooter: {

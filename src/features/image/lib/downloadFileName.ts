@@ -39,6 +39,10 @@ export function buildEditedDownloadName(fileName: string, type: string) {
   return `${baseName(fileName)}-edit-${randomSuffix()}.${extension}`;
 }
 
+export function buildMergedDownloadName(fileName: string) {
+  return `${baseName(fileName)}-merge-${randomSuffix()}.pdf`;
+}
+
 export function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

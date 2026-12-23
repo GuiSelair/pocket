@@ -10,6 +10,7 @@ const FORMAT_BY_TYPE: Record<string, string> = {
   'image/jpeg': 'jpeg',
   'image/png': 'png',
   'image/webp': 'webp',
+  'application/pdf': 'pdf',
 };
 
 type EventParams = Record<string, string | undefined>;
