@@ -14,11 +14,14 @@ export type CompressPdfResult =
       bytes: ArrayBuffer;
       originalSize: number;
       resultSize: number;
+      pageCount: number;
     }
   | {
       status: 'unchanged';
+      bytes: ArrayBuffer;
       originalSize: number;
       resultSize: number;
+      pageCount: number;
     }
   | { status: 'protected' }
   | { status: 'invalid' };
@@ -175,8 +178,10 @@ export async function compressPdf({
   if (smallest.byteLength >= originalSize) {
     return {
       status: 'unchanged',
+      bytes: toArrayBuffer(smallest),
       originalSize,
       resultSize: smallest.byteLength,
+      pageCount: inspected.pageCount,
     };
   }
 
@@ -185,5 +190,6 @@ export async function compressPdf({
     bytes: toArrayBuffer(smallest),
     originalSize,
     resultSize: smallest.byteLength,
+    pageCount: inspected.pageCount,
   };
 }

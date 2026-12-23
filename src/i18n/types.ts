@@ -169,8 +169,16 @@ export interface Messages {
       clear: string;
       fileNameLabel: string;
       compressing: string;
-      originalSize: string;
-      resultSize: string;
+      before: string;
+      after: string;
+      reduction: string;
+      reductionUnderOnePercent: string;
+      sameSize: string;
+      increase: string;
+      increaseUnderOnePercent: string;
+      previewAlt: string;
+      resultAlt: string;
+      previewFailed: string;
       download: string;
       tooLarge: string;
       invalid: string;

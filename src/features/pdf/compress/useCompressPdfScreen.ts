@@ -6,7 +6,10 @@ import {
   buildCompressedPdfDownloadName,
   downloadBlob,
 } from '@/features/image/lib/downloadFileName';
-import { formatFileSize } from '@/features/image/lib/formatFileSize';
+import {
+  formatCompressionChange,
+  formatFileSize,
+} from '@/features/image/lib/formatFileSize';
 import { getMessages, type Messages } from '@/i18n';
 import {
   trackToolDownload,
@@ -17,6 +20,7 @@ import {
 import type { CompressPdfTaskResult } from '../lib/compressPdfTask';
 import { MAX_PDF_BYTES, PDF_MIME_TYPE } from '../lib/pdfLimits';
 import { compressPdfTask } from '../lib/pdfTasks';
+import { usePdfFirstPagePreview } from './usePdfFirstPagePreview';
 
 export interface CompressPdfScreenModel {
   copy: Messages['home']['compressPdf'];
@@ -25,8 +29,14 @@ export interface CompressPdfScreenModel {
   fileName: string | null;
   originalSizeLabel: string | null;
   resultSizeLabel: string | null;
+  reductionLabel: string | null;
+  originalPreviewUrl: string | null;
+  resultPreviewUrl: string | null;
+  originalPreviewFailed: boolean;
+  resultPreviewFailed: boolean;
   isProcessing: boolean;
   canDownload: boolean;
+  showNotSmaller: boolean;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onDownload: () => void;
   onClear: () => void;
@@ -37,6 +47,12 @@ async function hasPdfHeader(file: File) {
   return new TextDecoder('latin1').decode(head).includes('%PDF-');
 }
 
+function hasCompressedResult(
+  result: CompressPdfTaskResult | null,
+): result is Extract<CompressPdfTaskResult, { status: 'ok' | 'unchanged' }> {
+  return result?.status === 'ok' || result?.status === 'unchanged';
+}
+
 export function useCompressPdfScreen(): CompressPdfScreenModel {
   const copy = getMessages().home.compressPdf;
   const session = useRef(0);
@@ -44,8 +60,19 @@ export function useCompressPdfScreen(): CompressPdfScreenModel {
   const [warning, setWarning] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [originalSize, setOriginalSize] = useState<number | null>(null);
+  const [originalBytes, setOriginalBytes] = useState<ArrayBuffer | null>(null);
   const [result, setResult] = useState<CompressPdfTaskResult | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+
+  const compressed = hasCompressedResult(result) ? result : null;
+  const originalPreview = usePdfFirstPagePreview(
+    originalBytes,
+    compressed?.pageCount ?? (originalBytes ? 1 : 0),
+  );
+  const resultPreview = usePdfFirstPagePreview(
+    compressed?.bytes ?? null,
+    compressed?.pageCount ?? 0,
+  );
 
   const resetResult = useCallback(() => {
     setError(null);
@@ -64,6 +91,7 @@ export function useCompressPdfScreen(): CompressPdfScreenModel {
       resetResult();
       setFileName(file.name);
       setOriginalSize(file.size);
+      setOriginalBytes(null);
       setIsProcessing(true);
 
       try {
@@ -82,31 +110,32 @@ export function useCompressPdfScreen(): CompressPdfScreenModel {
         }
 
         const bytes = await file.arrayBuffer();
+        setOriginalBytes(bytes);
         trackToolRun({
           action: 'upload',
           inputType: PDF_MIME_TYPE,
           inputBytes: bytes.byteLength,
         });
 
-        const compressed = await compressPdfTask({ bytes });
+        const compressedResult = await compressPdfTask({ bytes });
         if (startedIn !== session.current) return;
 
-        if (compressed.status === 'protected') {
+        if (compressedResult.status === 'protected') {
           trackToolError('unsupported');
           setError(copy.protected);
           setIsProcessing(false);
           return;
         }
 
-        if (compressed.status === 'invalid') {
+        if (compressedResult.status === 'invalid') {
           trackToolError('unsupported');
           setError(copy.invalid);
           setIsProcessing(false);
           return;
         }
 
-        setResult(compressed);
-        if (compressed.status === 'unchanged') {
+        setResult(compressedResult);
+        if (compressedResult.status === 'unchanged') {
           setWarning(copy.notSmaller);
         }
       } catch {
@@ -144,14 +173,10 @@ export function useCompressPdfScreen(): CompressPdfScreenModel {
     session.current += 1;
     setFileName(null);
     setOriginalSize(null);
+    setOriginalBytes(null);
     setIsProcessing(false);
     resetResult();
   }, [resetResult]);
-
-  const resultSize =
-    result && (result.status === 'ok' || result.status === 'unchanged')
-      ? result.resultSize
-      : null;
 
   return {
     copy,
@@ -160,9 +185,18 @@ export function useCompressPdfScreen(): CompressPdfScreenModel {
     fileName,
     originalSizeLabel:
       originalSize === null ? null : formatFileSize(originalSize),
-    resultSizeLabel: resultSize === null ? null : formatFileSize(resultSize),
+    resultSizeLabel: compressed ? formatFileSize(compressed.resultSize) : null,
+    reductionLabel:
+      originalSize !== null && compressed
+        ? formatCompressionChange(originalSize, compressed.resultSize, copy)
+        : null,
+    originalPreviewUrl: originalPreview.previewUrl,
+    resultPreviewUrl: resultPreview.previewUrl,
+    originalPreviewFailed: originalPreview.previewFailed,
+    resultPreviewFailed: resultPreview.previewFailed,
     isProcessing,
     canDownload: result?.status === 'ok' && !isProcessing,
+    showNotSmaller: result?.status === 'unchanged',
     onFileChange,
     onDownload,
     onClear,
