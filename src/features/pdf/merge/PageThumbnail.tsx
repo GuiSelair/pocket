@@ -61,7 +61,7 @@ function ActionButton({
       {...outlineButtonProps}
       flex="1"
       minW="0"
-      h="11"
+      h="9"
       px="0"
       aria-label={label}
       aria-disabled={unavailable || undefined}
@@ -69,7 +69,7 @@ function ActionButton({
       data-action={action}
       onClick={handleClick}
     >
-      <Icon size={18} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
     </Button>
   );
 }
