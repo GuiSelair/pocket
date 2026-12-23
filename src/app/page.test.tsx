@@ -121,12 +121,17 @@ describe('home page', () => {
     ]);
     expect(screen.queryByText(copy.home.catalog.soon)).not.toBeInTheDocument();
     expect(screen.queryByText('Otimizador de Imagens')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('article')).toHaveLength(4);
+    expect(screen.getAllByRole('article')).toHaveLength(5);
     expect(
       screen.getByRole('link', {
         name: new RegExp(copy.home.catalog.tools['merge-pdf'].title, 'i'),
       }),
     ).toHaveAttribute('href', '/merge-pdf');
+    expect(
+      screen.getByRole('link', {
+        name: new RegExp(copy.home.catalog.tools['compress-pdf'].title, 'i'),
+      }),
+    ).toHaveAttribute('href', '/compress-pdf');
 
     const compressCard = screen.getByRole('link', {
       name: new RegExp(copy.home.catalog.tools['compress-image'].title, 'i'),

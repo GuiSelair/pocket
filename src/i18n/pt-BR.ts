@@ -21,7 +21,7 @@ export const ptBR: Messages = {
       title: 'POCKET',
       subtitle: 'FERRAMENTAS RÁPIDAS PARA O SEU DIA A DIA.',
       description:
-        'Edite imagens, PDFs, áudios e arquivos em segundos, sem instalar nada e sem enviar seus arquivos para ninguém.',
+        'Edite imagens e PDFs em segundos, sem instalar nada e sem enviar seus arquivos para ninguém.',
       viewTools: 'VER FERRAMENTAS ↓',
     },
     catalog: {
@@ -62,6 +62,11 @@ export const ptBR: Messages = {
           title: 'Juntar PDF',
           description:
             'Una até 3 PDFs, escolha a ordem das páginas e exclua o que não precisa.',
+        },
+        'compress-pdf': {
+          title: 'Comprimir PDF',
+          description:
+            'Deixe um PDF de até 20 MB mais leve para enviar e guardar.',
         },
       },
     },
@@ -209,6 +214,25 @@ export const ptBR: Messages = {
       dragOver: 'Página sobre a posição {position} de {total}.',
       dragEnd: 'Página solta na posição {position} de {total}.',
       dragCancel: 'Movimento cancelado.',
+    },
+    compressPdf: {
+      title: 'Comprimir PDF',
+      description: '1 PDF de até 20 MB',
+      chooseFile: 'Escolher PDF',
+      replaceFile: 'Trocar PDF',
+      clear: 'Limpar',
+      fileNameLabel: 'Nome do arquivo: {name}',
+      compressing: 'Comprimindo…',
+      originalSize: 'Tamanho original: {size}',
+      resultSize: 'Tamanho comprimido: {size}',
+      download: 'Download',
+      tooLarge: 'Esse PDF passa de 20 MB. Escolha um arquivo menor.',
+      invalid: 'Esse arquivo não é um PDF válido ou está corrompido.',
+      protected:
+        'Esse PDF está protegido por senha. O Comprimir PDF não abre arquivos protegidos.',
+      failed: 'Não foi possível comprimir o PDF. Tente novamente.',
+      notSmaller:
+        'A compressão não diminuiu o tamanho. O download não foi feito.',
     },
   },
   internalFooter: {

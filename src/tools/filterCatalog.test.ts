@@ -30,6 +30,7 @@ describe('catalog registry', () => {
       'convert-image',
       'edit-image',
       'merge-pdf',
+      'compress-pdf',
     ]);
     expect(catalogTools[0]?.href).toBe('/compress-image');
     expect(catalogTools[1]?.href).toBe('/convert-image');
@@ -43,6 +44,7 @@ describe('catalog registry', () => {
       'convert-image',
       'edit-image',
       'merge-pdf',
+      'compress-pdf',
     ]);
   });
 
@@ -101,7 +103,7 @@ describe('catalog registry', () => {
 
   it('filters by category and accent-insensitive search', () => {
     expect(filterCatalogTools(catalogTools, '', 'all', textFor)).toHaveLength(
-      4,
+      5,
     );
     expect(
       filterCatalogTools(catalogTools, '', 'image', textFor).map(
@@ -112,7 +114,7 @@ describe('catalog registry', () => {
       filterCatalogTools(catalogTools, 'comprimir', 'all', textFor).map(
         (tool) => tool.id,
       ),
-    ).toEqual(['compress-image']);
+    ).toEqual(['compress-image', 'compress-pdf']);
     expect(
       filterCatalogTools(catalogTools, 'converter', 'all', textFor).map(
         (tool) => tool.id,

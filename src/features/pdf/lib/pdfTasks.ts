@@ -9,3 +9,7 @@ export const inspectPdfTask = createTask('inspectPdf', {
 export const mergePdfTask = createTask('mergePdf', {
   timeoutMs: PDF_TASK_TIMEOUT_MS,
 });
+
+export const compressPdfTask = createTask('compressPdf', {
+  timeoutMs: PDF_TASK_TIMEOUT_MS,
+});

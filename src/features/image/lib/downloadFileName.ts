@@ -43,6 +43,11 @@ export function buildMergedDownloadName(fileName: string) {
   return `${baseName(fileName)}-merge-${randomSuffix()}.pdf`;
 }
 
+export function buildCompressedPdfDownloadName(fileName: string) {
+  const name = fileName.replace(/\.[^.]+$/, '') || 'documento';
+  return `${name}-compress-${randomSuffix()}.pdf`;
+}
+
 export function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

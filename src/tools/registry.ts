@@ -42,6 +42,13 @@ export const catalogTools = [
     status: 'ready',
     href: '/merge-pdf',
   },
+  {
+    id: 'compress-pdf',
+    category: 'pdf',
+    engine: 'worker',
+    status: 'ready',
+    href: '/compress-pdf',
+  },
 ] as const;
 
 export type CatalogTool = (typeof catalogTools)[number];
