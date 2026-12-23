@@ -2,7 +2,12 @@ import { Box, Container, Flex, Link } from '@chakra-ui/react';
 
 import { siteConfig } from '@/config/site';
 import { getMessages } from '@/i18n';
+import { trackOutboundClick } from '@/lib/analytics';
 import { plumSurfaceCss } from '@/theme/surfaces';
+
+function handleGithubClick() {
+  trackOutboundClick('github');
+}
 
 export function AppFooter() {
   const copy = getMessages().internalFooter;
@@ -29,6 +34,7 @@ export function AppFooter() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={copy.githubLabel}
+            onClick={handleGithubClick}
             fontFamily="mono"
             fontSize="sm"
             fontWeight="500"

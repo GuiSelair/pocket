@@ -22,10 +22,22 @@ import {
 } from '@/features/image/lib/imageStore';
 import { MAX_IMAGE_BYTES } from '@/features/image/lib/validateImageFile';
 import { getMessages } from '@/i18n';
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolRun,
+} from '@/lib/analytics';
 
 const copy = getMessages();
 const forbiddenTerms =
   /WASM|WebAssembly|Web Workers|main thread|backend|datasets/i;
+
+vi.mock('@/lib/analytics', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/analytics')>()),
+  trackToolRun: vi.fn(),
+  trackToolDownload: vi.fn(),
+  trackToolError: vi.fn(),
+}));
 
 function renderEditPage() {
   return render(
@@ -91,6 +103,9 @@ async function waitForSavedBlackAndWhite() {
 describe('edit image page', () => {
   beforeEach(async () => {
     await clearImageStore();
+    vi.mocked(trackToolRun).mockClear();
+    vi.mocked(trackToolDownload).mockClear();
+    vi.mocked(trackToolError).mockClear();
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     vi.spyOn(globalThis, 'createImageBitmap').mockResolvedValue({
@@ -811,5 +826,59 @@ describe('edit image page', () => {
     expect(options).not.toContainElement(preview);
     expect(preview).toContainElement(screen.getByTestId('edit-preview'));
     expect(preview).not.toContainElement(options);
+  });
+
+  it('tracks the upload and lists the edits of a download', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    await uploadAndOpenEditor();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: copy.home.edit.rotateRight }),
+    );
+    const download = await screen.findByRole('button', {
+      name: copy.home.edit.download,
+    });
+    await waitFor(() => expect(download).toBeEnabled());
+    fireEvent.click(download);
+
+    expect(trackToolRun).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ action: 'upload', inputType: 'image/jpeg' }),
+    );
+    expect(trackToolDownload).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        outputType: 'image/jpeg',
+        editOps: ['rotate'],
+      }),
+    );
+  });
+
+  it('tracks going back to the original from the prompt', async () => {
+    await saveOriginalImage(createTestImageFile('jpeg', { size: 2000 }));
+    renderEditPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.useOriginal,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(trackToolRun).toHaveBeenCalledExactlyOnceWith({
+        action: 'use_original',
+        inputType: 'image/jpeg',
+        inputBytes: 2000,
+      }),
+    );
+  });
+
+  it('tracks a refused file', async () => {
+    renderEditPage();
+    fireEvent.change(await screen.findByLabelText(copy.home.edit.chooseImage), {
+      target: { files: [createTestImageFile('pdf')] },
+    });
+
+    await waitFor(() =>
+      expect(trackToolError).toHaveBeenCalledExactlyOnceWith('unsupported'),
+    );
   });
 });

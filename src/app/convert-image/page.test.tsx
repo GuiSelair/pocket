@@ -19,10 +19,22 @@ import {
 import * as convertImageTask from '@/features/image/lib/convertImageTask';
 import { MAX_IMAGE_BYTES } from '@/features/image/lib/validateImageFile';
 import { getMessages } from '@/i18n';
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolRun,
+} from '@/lib/analytics';
 
 const copy = getMessages();
 const forbiddenTerms =
   /WASM|WebAssembly|Web Workers|main thread|backend|datasets/i;
+
+vi.mock('@/lib/analytics', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/analytics')>()),
+  trackToolRun: vi.fn(),
+  trackToolDownload: vi.fn(),
+  trackToolError: vi.fn(),
+}));
 
 vi.mock('next/navigation', async (importOriginal) => {
   const actual = await importOriginal<typeof import('next/navigation')>();
@@ -48,6 +60,9 @@ async function chooseImage(file: File) {
 describe('convert image page', () => {
   beforeEach(async () => {
     await clearImageStore();
+    vi.mocked(trackToolRun).mockClear();
+    vi.mocked(trackToolDownload).mockClear();
+    vi.mocked(trackToolError).mockClear();
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
   });
@@ -435,5 +450,69 @@ describe('convert image page', () => {
       }),
     ).not.toBeInTheDocument();
     expect(await loadImageSession()).toBeNull();
+  });
+
+  it('tracks an accepted image and its download as categories', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    renderConvertPage();
+    await screen.findByLabelText(copy.home.convert.chooseImage);
+    await chooseImage(
+      createTestImageFile('png', { name: 'secreto.png', size: 2000 }),
+    );
+
+    const download = await screen.findByRole('button', {
+      name: copy.home.convert.download,
+    });
+    await waitFor(() => expect(download).toBeEnabled());
+    fireEvent.click(download);
+
+    expect(vi.mocked(trackToolRun).mock.calls).toEqual([
+      [{ action: 'upload', inputType: 'image/png', inputBytes: 2000 }],
+    ]);
+    expect(trackToolDownload).toHaveBeenCalledExactlyOnceWith({
+      inputType: 'image/png',
+      inputBytes: 2000,
+      outputType: 'image/jpeg',
+      outputBytes: expect.any(Number),
+      quality: 85,
+    });
+  });
+
+  it('tracks continuing with a saved image', async () => {
+    await saveOriginalImage(createTestImageFile('jpeg', { size: 2000 }));
+    renderConvertPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: copy.home.continuity.continueCurrent,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(trackToolRun).toHaveBeenCalledExactlyOnceWith({
+        action: 'continue_current',
+        inputType: 'image/jpeg',
+        inputBytes: 2000,
+      }),
+    );
+  });
+
+  it('tracks a refused file and a failed task', async () => {
+    vi.spyOn(convertImageTask, 'convertImageInWorker').mockRejectedValue(
+      new Error('x'),
+    );
+    renderConvertPage();
+    await screen.findByLabelText(copy.home.convert.chooseImage);
+
+    await chooseImage(createTestImageFile('pdf'));
+    await waitFor(() =>
+      expect(trackToolError).toHaveBeenCalledWith('unsupported'),
+    );
+
+    await chooseImage(createTestImageFile('jpeg', { size: 2000 }));
+    await waitFor(() =>
+      expect(trackToolError).toHaveBeenCalledWith('processing'),
+    );
+    expect(trackToolError).toHaveBeenCalledTimes(2);
   });
 });
