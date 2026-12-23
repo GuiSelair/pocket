@@ -30,6 +30,7 @@ describe('internal header', () => {
     expect(surfaceFromPath('/compress-image')).toBe('internal');
     expect(surfaceFromPath('/convert-image')).toBe('internal');
     expect(surfaceFromPath('/edit-image')).toBe('internal');
+    expect(surfaceFromPath('/compress-pdf')).toBe('internal');
   });
 
   it('shows the hero pocket logo and the pocket name as a home link', () => {

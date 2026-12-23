@@ -11,6 +11,10 @@ import type {
   EditImageTaskResult,
 } from '@/features/image/lib/editImageTask';
 import type {
+  CompressPdfTaskPayload,
+  CompressPdfTaskResult,
+} from '@/features/pdf/lib/compressPdfTask';
+import type {
   InspectPdfTaskPayload,
   InspectPdfTaskResult,
 } from '@/features/pdf/lib/inspectPdfTask';
@@ -31,6 +35,7 @@ export interface TaskMap {
   editImage: Task<EditImageTaskPayload, EditImageTaskResult>;
   inspectPdf: Task<InspectPdfTaskPayload, InspectPdfTaskResult>;
   mergePdf: Task<MergePdfTaskPayload, MergePdfTaskResult>;
+  compressPdf: Task<CompressPdfTaskPayload, CompressPdfTaskResult>;
 }
 
 export type TaskName = keyof TaskMap;
@@ -71,5 +76,9 @@ export const taskLoaders: {
   mergePdf: () =>
     import('@/features/pdf/lib/mergePdfTask').then(
       (module) => module.mergePdfInWorker,
+    ),
+  compressPdf: () =>
+    import('@/features/pdf/lib/compressPdfTask').then(
+      (module) => module.compressPdfInWorker,
     ),
 };

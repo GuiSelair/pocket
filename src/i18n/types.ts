@@ -161,6 +161,31 @@ export interface Messages {
       dragEnd: string;
       dragCancel: string;
     };
+    compressPdf: {
+      title: string;
+      description: string;
+      chooseFile: string;
+      replaceFile: string;
+      clear: string;
+      fileNameLabel: string;
+      compressing: string;
+      before: string;
+      after: string;
+      reduction: string;
+      reductionUnderOnePercent: string;
+      sameSize: string;
+      increase: string;
+      increaseUnderOnePercent: string;
+      previewAlt: string;
+      resultAlt: string;
+      previewFailed: string;
+      download: string;
+      tooLarge: string;
+      invalid: string;
+      protected: string;
+      failed: string;
+      notSmaller: string;
+    };
   };
   internalFooter: {
     github: string;

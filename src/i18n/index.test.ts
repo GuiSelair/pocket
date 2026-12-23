@@ -18,7 +18,7 @@ describe('i18n', () => {
       'FERRAMENTAS RÁPIDAS PARA O SEU DIA A DIA.',
     );
     expect(copy.home.hero.description).toBe(
-      'Edite imagens, PDFs, áudios e arquivos em segundos, sem instalar nada e sem enviar seus arquivos para ninguém.',
+      'Edite imagens e PDFs em segundos, sem instalar nada e sem enviar seus arquivos para ninguém.',
     );
     expect(copy.home.hero.viewTools).toBe('VER FERRAMENTAS ↓');
     expect(copy.home.catalog.title).toBe(

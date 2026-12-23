@@ -2,7 +2,7 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 
 import { createTestPdfFile } from './createTestPdfFile';
-import { inspectPdfTask, mergePdfTask } from './pdfTasks';
+import { compressPdfTask, inspectPdfTask, mergePdfTask } from './pdfTasks';
 
 async function bytesOf(options: Parameters<typeof createTestPdfFile>[0]) {
   return (await createTestPdfFile(options)).arrayBuffer();
@@ -57,5 +57,11 @@ describe('PDF tasks', () => {
     expect(merged.getPages().map((page) => page.getWidth())).toEqual([
       310, 220, 300, 200,
     ]);
+  });
+
+  it('compresses a PDF through the shared task', async () => {
+    const bytes = await bytesOf({ widths: [200] });
+    const result = await compressPdfTask({ bytes });
+    expect(['ok', 'unchanged']).toContain(result.status);
   });
 });

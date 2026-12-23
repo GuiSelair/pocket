@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildCompressedDownloadName,
+  buildCompressedPdfDownloadName,
   buildConvertedDownloadName,
   buildEditedDownloadName,
   buildStoredImageName,
@@ -18,6 +19,14 @@ describe('buildCompressedDownloadName', () => {
     expect(webp).toMatch(/^capa-compress-[0-9a-f]+\.webp$/);
     expect(jpeg).not.toBe(
       buildCompressedDownloadName('foto.jpg', 'image/jpeg'),
+    );
+  });
+});
+
+describe('buildCompressedPdfDownloadName', () => {
+  it('adds a compress suffix and keeps the PDF extension', () => {
+    expect(buildCompressedPdfDownloadName('ata.pdf')).toMatch(
+      /^ata-compress-[0-9a-f]+\.pdf$/,
     );
   });
 });
