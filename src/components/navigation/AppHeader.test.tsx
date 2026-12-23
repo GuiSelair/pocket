@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppFrame } from '@/components/layout/AppFrame';
 import { surfaceFromPath } from '@/components/layout/surfaceFromPath';
 import { getMessages } from '@/i18n';
-import { catalogTools, getReadyCatalogTools } from '@/tools/registry';
+import { catalogTools, getHeaderCatalogTools } from '@/tools/registry';
 
 const copy = getMessages();
 
@@ -58,7 +58,7 @@ describe('internal header', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('lists home and every active tool in the header navigation', () => {
+  it('lists home and the tools of the current category', () => {
     renderInternalHeader();
 
     const nav = document.querySelector(
@@ -71,7 +71,7 @@ describe('internal header', () => {
     });
     expect(homeLink).toHaveAttribute('href', '/');
 
-    for (const tool of getReadyCatalogTools(catalogTools)) {
+    for (const tool of getHeaderCatalogTools(catalogTools, '/compress-image')) {
       const toolLink = within(nav as HTMLElement).getByRole('link', {
         name: copy.home.catalog.tools[tool.id].title,
         hidden: true,

@@ -35,6 +35,13 @@ export const catalogTools = [
     status: 'ready',
     href: '/edit-image',
   },
+  {
+    id: 'merge-pdf',
+    category: 'pdf',
+    engine: 'worker',
+    status: 'ready',
+    href: '/merge-pdf',
+  },
 ] as const;
 
 export type CatalogTool = (typeof catalogTools)[number];

@@ -2,6 +2,7 @@ import type {
   AdjustmentKey,
   ColorFilter,
 } from '@/features/image/lib/colorAdjustments';
+import type { PdfRejectionReason } from '@/features/pdf/lib/selectPdfFiles';
 import type { CatalogCategory, CatalogToolId } from '@/tools/registry';
 
 export interface Messages {
@@ -126,6 +127,39 @@ export interface Messages {
       resultAlt: string;
       original: string;
       preview: string;
+    };
+    mergePdf: {
+      title: string;
+      description: string;
+      chooseFiles: string;
+      clear: string;
+      merge: string;
+      merging: string;
+      reading: string;
+      filesLabel: string;
+      filePages: string;
+      pagesLabel: string;
+      pagesHint: string;
+      needTwoFiles: string;
+      rejectedTitle: {
+        one: string;
+        many: string;
+      };
+      rejected: Record<PdfRejectionReason, string>;
+      mergeError: string;
+      sourcePage: string;
+      previewFailed: string;
+      pageLabel: string;
+      moveBefore: string;
+      moveAfter: string;
+      remove: string;
+      moved: string;
+      removed: string;
+      dragInstructions: string;
+      dragStart: string;
+      dragOver: string;
+      dragEnd: string;
+      dragCancel: string;
     };
   };
   internalFooter: {
