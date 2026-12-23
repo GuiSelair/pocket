@@ -137,14 +137,18 @@ export interface Messages {
       merging: string;
       reading: string;
       filesLabel: string;
-      fileSummary: string;
+      filePages: string;
       pagesLabel: string;
       pagesHint: string;
       needTwoFiles: string;
-      rejectedTitle: string;
+      rejectedTitle: {
+        one: string;
+        many: string;
+      };
       rejected: Record<PdfRejectionReason, string>;
       mergeError: string;
-      pageSource: string;
+      sourcePage: string;
+      previewFailed: string;
       pageLabel: string;
       moveBefore: string;
       moveAfter: string;

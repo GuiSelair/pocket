@@ -53,20 +53,14 @@ export function usePdfThumbnails(
         }));
       }
 
-      function publishFailure() {
-        if (signal.aborted) return;
-        for (let index = 0; index < source.pageCount; index += 1) {
-          publish(index, null);
-        }
-      }
-
       // One file at a time keeps memory use low with long documents.
       queue.current = queue.current.then(() =>
         renderPdfThumbnails({
           bytes: source.bytes,
+          pageCount: source.pageCount,
           signal,
           onThumbnail: publish,
-        }).catch(publishFailure),
+        }),
       );
     }
   }, [sources]);

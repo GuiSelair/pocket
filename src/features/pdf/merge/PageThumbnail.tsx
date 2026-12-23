@@ -1,10 +1,10 @@
 'use client';
 
 import { memo } from 'react';
-import { Box, Button, HStack, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Button, HStack, Skeleton, Text, VStack } from '@chakra-ui/react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageOff, Trash2 } from 'lucide-react';
 
 import { outlineButtonProps } from '@/components/ui/buttonStyles';
 import type { Messages } from '@/i18n';
@@ -115,20 +115,42 @@ export const PageThumbnail = memo(function PageThumbnail({
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
-        aria-label={fill(copy.pageLabel, values)}
+        aria-label={
+          thumbnail === null
+            ? `${fill(copy.pageLabel, values)}. ${copy.previewFailed}`
+            : fill(copy.pageLabel, values)
+        }
         cursor={disabled ? 'default' : isDragging ? 'grabbing' : 'grab'}
         borderRadius="sm"
         userSelect="none"
         touchAction="manipulation"
         css={{ WebkitTouchCallout: 'none' }}
       >
-        <Box h="44" display="flex" alignItems="center" justifyContent="center">
+        <Box
+          h="44"
+          display="flex"
+          alignItems="flex-end"
+          justifyContent="center"
+        >
           {thumbnail === undefined ? (
             <Skeleton h="100%" w="75%" />
           ) : thumbnail === null ? (
-            <Text color="plum.200" fontSize="3xl" fontWeight="700">
-              {sourcePage}
-            </Text>
+            <VStack
+              h="100%"
+              w="75%"
+              justify="center"
+              gap="2"
+              p="2"
+              borderWidth="1px"
+              borderStyle="dashed"
+              borderColor="plum.500"
+              color="plum.200"
+              fontSize="xs"
+              textAlign="center"
+            >
+              <ImageOff size={24} aria-hidden="true" />
+              <Text>{copy.previewFailed}</Text>
+            </VStack>
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -143,12 +165,15 @@ export const PageThumbnail = memo(function PageThumbnail({
             />
           )}
         </Box>
-        <Text mt="2" color="brand.cream" fontWeight="700" textAlign="center">
-          {position}
-        </Text>
-        <Text color="plum.200" fontSize="xs" textAlign="center" truncate>
-          {fill(copy.pageSource, values)}
-        </Text>
+        <HStack mt="1" gap="1" fontSize="xs" color="plum.200">
+          <Text color="brand.cream" fontWeight="700">
+            {position}.
+          </Text>
+          <Text flex="1" minW="0" title={fileName} truncate>
+            {fileName}
+          </Text>
+          <Text whiteSpace="nowrap">{fill(copy.sourcePage, values)}</Text>
+        </HStack>
       </Box>
       <HStack mt="2" gap="1">
         <ActionButton

@@ -19,6 +19,7 @@ import { plumSurfaceCss } from '@/theme/surfaces';
 
 import { PageGrid } from './PageGrid';
 import { RejectedFilesAlert } from './RejectedFilesAlert';
+import { SourceList } from './SourceList';
 import { useMergePdfScreen } from './useMergePdfScreen';
 
 export function MergePdfScreen() {
@@ -112,22 +113,7 @@ export function MergePdfScreen() {
 
         {sources.length > 0 ? (
           <>
-            <Box
-              as="ul"
-              aria-label={copy.filesLabel}
-              mt="4"
-              listStyleType="none"
-              color="brand.cream"
-              overflowWrap="anywhere"
-            >
-              {sources.map((source) => (
-                <li key={source.id}>
-                  {copy.fileSummary
-                    .replace('{count}', String(source.pageCount))
-                    .replace('{name}', () => source.name)}
-                </li>
-              ))}
-            </Box>
+            <SourceList sources={sources} copy={copy} />
 
             <Heading as="h2" mt="8" color="brand.cream" fontSize="xl">
               {copy.pagesLabel}

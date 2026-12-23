@@ -14,6 +14,7 @@ import * as downloads from '@/features/image/lib/downloadFileName';
 import { createTestPdfFile } from '@/features/pdf/lib/createTestPdfFile';
 import * as mergePdfTaskModule from '@/features/pdf/lib/mergePdfTask';
 import { MAX_PDF_BYTES } from '@/features/pdf/lib/pdfLimits';
+import { renderPdfThumbnails } from '@/features/pdf/lib/renderPdfThumbnails';
 import { getMessages } from '@/i18n';
 import {
   trackToolDownload,
@@ -127,7 +128,7 @@ describe('merge PDF page', () => {
     );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      copy.rejected.protected.replace('{name}', 'segredo.pdf'),
+      `${copy.rejected.protected}segredo.pdf`,
     );
     expect(pageItems()).toHaveLength(1);
     expect(mergeButton()).toBeDisabled();
@@ -147,13 +148,44 @@ describe('merge PDF page', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(
-      copy.rejected.tooLarge.replace('{name}', 'grande.pdf'),
+      copy.rejectedTitle.many.replace('{count}', '2'),
     );
-    expect(alert).toHaveTextContent(
-      copy.rejected.tooMany.replace('{name}', 'd.pdf'),
-    );
+    expect(alert).toHaveTextContent(`${copy.rejected.tooLarge}grande.pdf`);
+    expect(alert).toHaveTextContent(`${copy.rejected.tooMany}d.pdf`);
     expect(pageItems()).toHaveLength(3);
     expect(trackToolRun).toHaveBeenCalledTimes(3);
+  });
+
+  it('states each rejection reason once', async () => {
+    renderMergePage();
+
+    chooseFiles(
+      ...(await Promise.all(
+        ['a', 'b', 'c', 'd', 'e'].map((name) =>
+          createTestPdfFile({ name: `${name}.pdf` }),
+        ),
+      )),
+    );
+
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getAllByText(copy.rejected.tooMany)).toHaveLength(1);
+    expect(
+      within(alert)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['d.pdf', 'e.pdf']);
+  });
+
+  it('replaces the skeleton with a message when a preview fails', async () => {
+    vi.mocked(renderPdfThumbnails).mockImplementationOnce(
+      async ({ onThumbnail }) => onThumbnail(0, null),
+    );
+    renderMergePage();
+
+    chooseFiles(await createTestPdfFile({ name: 'a.pdf' }));
+
+    expect(await screen.findByText(copy.previewFailed)).toBeInTheDocument();
+    expect(document.querySelector('.chakra-skeleton')).not.toBeInTheDocument();
   });
 
   it('moves pages across files with the buttons and keeps focus', async () => {
